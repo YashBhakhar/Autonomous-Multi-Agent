@@ -1,0 +1,146 @@
+{
+  "query": "Why would a team use RAG instead of retraining the model when information changes?",
+  "model": "openai/gpt-oss-120b",
+  "createdAt": "2026-12-01T07:14:46.618Z",
+  "tokens": {
+    "input": 2860,
+    "output": 2011
+  },
+  "output": {
+    "plan": {
+      "topic": "Using RAG vs Retraining for Updated Information",
+      "summary": "The user wants to understand why a team would choose Retrieval‑Augmented Generation (RAG) instead of fully retraining a language model when the underlying information changes, focusing on benefits, trade‑offs, and appropriate scenarios.",
+      "keyQuestions": [
+        "What cost and time savings does RAG provide compared to retraining a model after data updates?",
+        "How does RAG ensure that the generated output reflects the most recent information?",
+        "What impact does using RAG have on model performance, accuracy, and latency versus a freshly retrained model?",
+        "In which situations might retraining still be the preferred approach over RAG?",
+        "What architectural or operational challenges are introduced when implementing RAG?"
+      ]
+    },
+    "sourceId": null,
+    "evidence": [
+      {
+        "chunkId": 40,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [],
+        "tokenCount": 475
+      },
+      {
+        "chunkId": 42,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process"
+        ],
+        "tokenCount": 152
+      },
+      {
+        "chunkId": 51,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges"
+        ],
+        "tokenCount": 184
+      },
+      {
+        "chunkId": 43,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process",
+          "RAG key stages"
+        ],
+        "tokenCount": 324
+      },
+      {
+        "chunkId": 48,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Language model"
+        ],
+        "tokenCount": 229
+      },
+      {
+        "chunkId": 41,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "RAG and LLM limitations"
+        ],
+        "tokenCount": 348
+      },
+      {
+        "chunkId": 52,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges",
+          "RAG poisoning"
+        ],
+        "tokenCount": 213
+      },
+      {
+        "chunkId": 44,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Applications"
+        ],
+        "tokenCount": 99
+      }
+    ],
+    "notes": {
+      "facts": [
+        {
+          "claim": "RAG reduces the need to retrain large language models with new data, saving computational and financial costs.",
+          "chunkId": 40
+        },
+        {
+          "claim": "When new information becomes available, the model can be updated by augmenting its external knowledge base instead of retraining the entire model.",
+          "chunkId": 42
+        },
+        {
+          "claim": "RAG uses \"prompt stuffing\" to place new information early in the prompt, encouraging the LLM to prioritize the supplied data over its pre‑existing training knowledge.",
+          "chunkId": 41
+        },
+        {
+          "claim": "RAG reduces the frequency of model retraining but does not eliminate the need for retraining entirely.",
+          "chunkId": 51
+        },
+        {
+          "claim": "RAG does not fully prevent hallucinations; models may still generate inaccurate answers even when pulling from factually correct sources.",
+          "chunkId": 51
+        },
+        {
+          "claim": "RAG systems can retrieve factually correct but misleading sources, leading to errors when the model misinterprets or merges outdated and updated information.",
+          "chunkId": 52
+        },
+        {
+          "claim": "RAG is employed in applications where responses must be grounded in external or frequently updated information, such as in healthcare.",
+          "chunkId": 44
+        },
+        {
+          "claim": "RAG enables LLMs to include cited sources in their responses, allowing users to verify the accuracy and relevance of the generated content.",
+          "chunkId": 40
+        }
+      ],
+      "gaps": [
+        "What impact does using RAG have on model performance, accuracy, and latency versus a freshly retrained model?",
+        "In which situations might retraining still be the preferred approach over RAG?"
+      ]
+    }
+  }
+}

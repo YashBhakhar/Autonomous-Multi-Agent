@@ -1,0 +1,16 @@
+{
+  "extends": "@repo/config/tsconfig/base.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "types": ["node"],
+    // NestJS is built on decorators (@Module, @Controller, @Injectable...).
+    // These are the "legacy" TypeScript decorators that Nest uses, not the
+    // TC39 standard ones, so both flags are required.
+    "experimentalDecorators": true,
+    // Emits each constructor's parameter TYPES as runtime metadata
+    // ("design:paramtypes"). Nest's DI reads it to know that
+    // `constructor(private jobs: JobsService)` needs a JobsService.
+    "emitDecoratorMetadata": true
+  },
+  "include": ["src"]
+}

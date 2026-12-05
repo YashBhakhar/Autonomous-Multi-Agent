@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "job_events_critic_feedback_uq" ON "job_events" USING btree ("job_id",((payload->>'iteration')::int)) WHERE type = 'critic_feedback';

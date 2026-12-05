@@ -1,0 +1,163 @@
+{
+  "query": "What are the key stages of a RAG pipeline?",
+  "model": "openai/gpt-oss-120b",
+  "createdAt": "2026-12-01T07:21:38.150Z",
+  "tokens": {
+    "input": 2868,
+    "output": 1651
+  },
+  "output": {
+    "plan": {
+      "topic": "Key Stages of a RAG Pipeline",
+      "summary": "The user wants to identify and understand the principal phases involved in building and operating a Retrieval‑Augmented Generation (RAG) pipeline, from data preparation through retrieval, generation, and evaluation.",
+      "keyQuestions": [
+        "What are the main components and sequential steps of a typical RAG pipeline?",
+        "How does the retrieval module select and rank relevant documents or passages?",
+        "In what ways does the generation model incorporate retrieved information to produce output?",
+        "What methods are used to evaluate and fine‑tune the overall performance of a RAG system?"
+      ]
+    },
+    "sourceId": null,
+    "evidence": [
+      {
+        "chunkId": 43,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process",
+          "RAG key stages"
+        ],
+        "tokenCount": 324
+      },
+      {
+        "chunkId": 40,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [],
+        "tokenCount": 475
+      },
+      {
+        "chunkId": 42,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process"
+        ],
+        "tokenCount": 152
+      },
+      {
+        "chunkId": 47,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Retriever-centric methods"
+        ],
+        "tokenCount": 182
+      },
+      {
+        "chunkId": 41,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "RAG and LLM limitations"
+        ],
+        "tokenCount": 348
+      },
+      {
+        "chunkId": 45,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements"
+        ],
+        "tokenCount": 23
+      },
+      {
+        "chunkId": 52,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges",
+          "RAG poisoning"
+        ],
+        "tokenCount": 213
+      },
+      {
+        "chunkId": 49,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Chunking"
+        ],
+        "tokenCount": 412
+      }
+    ],
+    "notes": {
+      "facts": [
+        {
+          "claim": "RAG converts reference data into embeddings stored in a vector database for retrieval.",
+          "chunkId": 43
+        },
+        {
+          "claim": "When a user query arrives, a document retriever selects the most relevant documents to augment the query.",
+          "chunkId": 43
+        },
+        {
+          "claim": "Retrieval can be performed using a variety of methods that depend on the type of indexing used.",
+          "chunkId": 43
+        },
+        {
+          "claim": "The retrieved information is fed into the LLM via prompt engineering of the original user query.",
+          "chunkId": 43
+        },
+        {
+          "claim": "The LLM generates output based on both the user query and the retrieved documents.",
+          "chunkId": 43
+        },
+        {
+          "claim": "Some implementations add extra steps such as re‑ranking retrieved information, context selection, and fine‑tuning.",
+          "chunkId": 43
+        },
+        {
+          "claim": "RAG enables LLMs to first retrieve a specified set of documents and then respond to user queries using that external information.",
+          "chunkId": 40
+        },
+        {
+          "claim": "RAG reduces the need to retrain LLMs by augmenting the external knowledge base with new information.",
+          "chunkId": 40
+        },
+        {
+          "claim": "In the generative phase, the LLM draws from the augmented prompt and its internal training data to synthesize an answer.",
+          "chunkId": 42
+        },
+        {
+          "claim": "Retriever‑centric improvements include pre‑training the retriever with the Inverse Cloze Task to learn retrieval patterns.",
+          "chunkId": 47
+        },
+        {
+          "claim": "Supervised retriever optimization aligns retrieval probabilities with the generator model’s likelihood by minimizing KL divergence.",
+          "chunkId": 47
+        },
+        {
+          "claim": "Reranking techniques prioritize the most relevant retrieved documents during training.",
+          "chunkId": 47
+        }
+      ],
+      "gaps": [
+        "How are RAG systems evaluated and fine‑tuned for overall performance?",
+        "What specific algorithms or scoring functions are used to rank retrieved documents?",
+        "In what detailed ways does the generation model integrate retrieved passages beyond simple prompt concatenation?"
+      ]
+    }
+  }
+}

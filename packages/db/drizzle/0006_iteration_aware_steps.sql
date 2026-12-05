@@ -1,0 +1,2 @@
+DROP INDEX "job_events_step_completed_uq";--> statement-breakpoint
+CREATE UNIQUE INDEX "job_events_step_completed_uq" ON "job_events" USING btree ("job_id",(payload->>'step'),coalesce((payload->>'iteration')::int, 1)) WHERE type = 'step_completed';

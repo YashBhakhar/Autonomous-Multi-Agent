@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "job_events_step_completed_uq" ON "job_events" USING btree ("job_id",(payload->>'step')) WHERE type = 'step_completed';--> statement-breakpoint
+CREATE UNIQUE INDEX "job_events_terminal_uq" ON "job_events" USING btree ("job_id") WHERE type in ('completed', 'failed');

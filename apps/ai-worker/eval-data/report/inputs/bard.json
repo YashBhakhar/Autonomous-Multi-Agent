@@ -1,0 +1,124 @@
+{
+  "query": "What went wrong when Google first demonstrated Bard, and what did it cost?",
+  "model": "openai/gpt-oss-120b",
+  "createdAt": "2026-12-01T07:00:47.668Z",
+  "tokens": {
+    "input": 3024,
+    "output": 934
+  },
+  "output": {
+    "plan": {
+      "topic": "Google Bard Launch Issues and Costs",
+      "summary": "The user wants to understand the problems that occurred during Google’s first public demonstration of Bard and to determine the financial impact of those problems on the company.",
+      "keyQuestions": [
+        "What specific technical or operational failures occurred during the initial Bard demonstration?",
+        "What immediate consequences (e.g., service disruptions, public criticism) resulted from the demonstration issues?",
+        "What direct financial costs (development, remediation, legal, or compensation) did Google incur because of the Bard launch problems?",
+        "How did the incident influence Google’s subsequent AI strategy and public perception?"
+      ]
+    },
+    "sourceId": null,
+    "evidence": [
+      {
+        "chunkId": 41,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "RAG and LLM limitations"
+        ],
+        "tokenCount": 348
+      },
+      {
+        "chunkId": 40,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [],
+        "tokenCount": 475
+      },
+      {
+        "chunkId": 52,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges",
+          "RAG poisoning"
+        ],
+        "tokenCount": 213
+      },
+      {
+        "chunkId": 51,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges"
+        ],
+        "tokenCount": 184
+      },
+      {
+        "chunkId": 48,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Language model"
+        ],
+        "tokenCount": 229
+      },
+      {
+        "chunkId": 49,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Chunking"
+        ],
+        "tokenCount": 412
+      },
+      {
+        "chunkId": 43,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process",
+          "RAG key stages"
+        ],
+        "tokenCount": 324
+      },
+      {
+        "chunkId": 50,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Hybrid search"
+        ],
+        "tokenCount": 107
+      }
+    ],
+    "notes": {
+      "facts": [
+        {
+          "claim": "In its first public demo, Google's Bard LLM supplied wrong details about the James Webb Space Telescope.",
+          "chunkId": 41
+        },
+        {
+          "claim": "The misinformation incident was associated with a roughly $100 billion decline in Google's stock price.",
+          "chunkId": 41
+        }
+      ],
+      "gaps": [
+        "What immediate consequences (e.g., service disruptions, public criticism) resulted from the demonstration issues?",
+        "What direct financial costs (development, remediation, legal, or compensation) did Google incur because of the Bard launch problems?",
+        "How did the incident influence Google’s subsequent AI strategy and public perception?"
+      ]
+    }
+  }
+}

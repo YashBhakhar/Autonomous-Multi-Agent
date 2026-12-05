@@ -1,0 +1,10 @@
+export { SEARCH_DEFAULTS } from "./common.js";
+export type { ChunkHit, SearchOptions } from "./common.js";
+export { HYBRID_DEFAULTS, searchHybrid, searchHybridWithEmbedding } from "./hybrid-search.js";
+export type { HybridHit, HybridSearchOptions } from "./hybrid-search.js";
+export { searchByKeyword, tsqueryFor } from "./keyword-search.js";
+export type { KeywordHit, KeywordMode, KeywordSearchOptions } from "./keyword-search.js";
+export { RRF_K, reciprocalRankFusion } from "./rrf.js";
+export type { Fused } from "./rrf.js";
+export { searchByEmbedding, searchByVector } from "./vector-search.js";
+export type { VectorHit } from "./vector-search.js";

@@ -1,0 +1,134 @@
+{
+  "query": "Why combine vector search with traditional full-text search?",
+  "model": "openai/gpt-oss-120b",
+  "createdAt": "2026-12-01T07:43:37.522Z",
+  "tokens": {
+    "input": 2960,
+    "output": 1425
+  },
+  "output": {
+    "plan": {
+      "topic": "Combining Vector Search with Traditional Full-Text Search",
+      "summary": "The user wants to understand the reasons and benefits for integrating vector‑based semantic search with conventional keyword‑based full‑text search, including how the combination can improve relevance, coverage, and performance.",
+      "keyQuestions": [
+        "How do vector search and full‑text search differ in terms of relevance, recall, and query semantics?",
+        "What advantages does a hybrid approach provide for handling both semantic similarity and exact keyword matching?",
+        "Which application scenarios benefit most from combining these two search methods?",
+        "What are the architectural and performance challenges when integrating vector and full‑text indexes?",
+        "How can ranking and result merging be designed to balance semantic relevance with precision?"
+      ]
+    },
+    "sourceId": null,
+    "evidence": [
+      {
+        "chunkId": 50,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Hybrid search"
+        ],
+        "tokenCount": 107
+      },
+      {
+        "chunkId": 46,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Encoder"
+        ],
+        "tokenCount": 315
+      },
+      {
+        "chunkId": 49,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Chunking"
+        ],
+        "tokenCount": 412
+      },
+      {
+        "chunkId": 43,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process",
+          "RAG key stages"
+        ],
+        "tokenCount": 324
+      },
+      {
+        "chunkId": 40,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [],
+        "tokenCount": 475
+      },
+      {
+        "chunkId": 47,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Retriever-centric methods"
+        ],
+        "tokenCount": 182
+      },
+      {
+        "chunkId": 44,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Applications"
+        ],
+        "tokenCount": 99
+      },
+      {
+        "chunkId": 41,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "RAG and LLM limitations"
+        ],
+        "tokenCount": 348
+      }
+    ],
+    "notes": {
+      "facts": [
+        {
+          "claim": "Combining vector search with traditional full‑text search mitigates missed key facts by merging the two result sets and applying effective scoring or reranking before feeding the hybrid text to the language model.",
+          "chunkId": 50
+        },
+        {
+          "claim": "Dense vectors encode meaning while sparse vectors encode word identity, allowing hybrid approaches to unite semantic similarity (dense) with exact keyword matching (sparse).",
+          "chunkId": 46
+        },
+        {
+          "claim": "Hybrid vector methods leverage the computational efficiency of sparse dot‑product operations together with dense vector representations.",
+          "chunkId": 46
+        },
+        {
+          "claim": "Retrieval techniques that combine sparse representations such as SPLADE with query‑expansion strategies improve search accuracy and recall.",
+          "chunkId": 46
+        }
+      ],
+      "gaps": [
+        "How do vector search and full‑text search differ in terms of relevance, recall, and query semantics?",
+        "What architectural and performance challenges arise when integrating vector and full‑text indexes?",
+        "Which application scenarios benefit most from combining vector and full‑text search?",
+        "How can ranking and result merging be designed to balance semantic relevance with precision?"
+      ]
+    }
+  }
+}

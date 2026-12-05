@@ -1,0 +1,138 @@
+{
+  "query": "How can a RAG system be misled by the sources it retrieves?",
+  "model": "openai/gpt-oss-120b",
+  "createdAt": "2026-12-01T09:06:25.176Z",
+  "tokens": {
+    "input": 2948,
+    "output": 1594
+  },
+  "output": {
+    "plan": {
+      "topic": "Vulnerabilities of Retrieval‑Augmented Generation Systems",
+      "summary": "Investigate how Retrieval‑Augmented Generation (RAG) systems can be deceived by the documents they retrieve, identifying the mechanisms of source‑based misinformation and its impact on generated answers.",
+      "keyQuestions": [
+        "What kinds of malicious or low‑quality documents can cause a RAG model to produce inaccurate or biased outputs?",
+        "How do relevance ranking and similarity metrics influence a RAG system’s susceptibility to misleading sources?",
+        "In what ways can adversarial prompt engineering or query manipulation steer the retrieval component toward harmful information?",
+        "What empirical evidence exists regarding the frequency and severity of source‑induced errors in real‑world RAG deployments?",
+        "Which mitigation techniques (e.g., source verification, confidence scoring, ensemble retrieval) are most effective at reducing the impact of misleading sources?"
+      ]
+    },
+    "sourceId": null,
+    "evidence": [
+      {
+        "chunkId": 52,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges",
+          "RAG poisoning"
+        ],
+        "tokenCount": 213
+      },
+      {
+        "chunkId": 40,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [],
+        "tokenCount": 475
+      },
+      {
+        "chunkId": 41,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "RAG and LLM limitations"
+        ],
+        "tokenCount": 348
+      },
+      {
+        "chunkId": 51,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges"
+        ],
+        "tokenCount": 184
+      },
+      {
+        "chunkId": 43,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process",
+          "RAG key stages"
+        ],
+        "tokenCount": 324
+      },
+      {
+        "chunkId": 47,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Retriever-centric methods"
+        ],
+        "tokenCount": 182
+      },
+      {
+        "chunkId": 46,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Encoder"
+        ],
+        "tokenCount": 315
+      },
+      {
+        "chunkId": 50,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Hybrid search"
+        ],
+        "tokenCount": 107
+      }
+    ],
+    "notes": {
+      "facts": [
+        {
+          "claim": "RAG may retrieve factually correct but misleading sources, and the LLM can extract statements without considering context, causing incorrect conclusions and merging outdated with updated information.",
+          "chunkId": 52
+        },
+        {
+          "claim": "A 2026 study reported that models are more easily misled by supplied wrong answers that match their typical mistakes and often accept answers they can recognize as wrong.",
+          "chunkId": 52
+        },
+        {
+          "claim": "LLMs can produce misinformation even when pulling from correct sources if they misinterpret the context, as shown by a model extracting a rhetorical chapter title and stating a false fact.",
+          "chunkId": 41
+        },
+        {
+          "claim": "\"Prompt stuffing\" adds extra relevant context early in the prompt, leading the LLM to prioritize the supplied data over its pre‑existing knowledge, which can steer outputs.",
+          "chunkId": 41
+        },
+        {
+          "claim": "RAG does not eliminate hallucinations; the LLM can still hallucinate around the retrieved source material in its generated response.",
+          "chunkId": 51
+        }
+      ],
+      "gaps": [
+        "What kinds of malicious or low‑quality documents can cause a RAG model to produce inaccurate or biased outputs?",
+        "How do relevance ranking and similarity metrics influence a RAG system’s susceptibility to misleading sources?",
+        "In what ways can adversarial prompt engineering or query manipulation steer the retrieval component toward harmful information?",
+        "Which mitigation techniques (e.g., source verification, confidence scoring, ensemble retrieval) are most effective at reducing the impact of misleading sources?"
+      ]
+    }
+  }
+}

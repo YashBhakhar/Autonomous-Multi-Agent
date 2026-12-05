@@ -1,0 +1,1781 @@
+{
+  "runName": "analyst-v1",
+  "promptVersion": "v1",
+  "model": "openai/gpt-oss-120b",
+  "judgeModel": "openai/gpt-oss-20b",
+  "startedAt": "2026-12-01T07:00:35.356Z",
+  "updatedAt": "2026-12-01T07:46:56.036Z",
+  "cases": {
+    "bard": {
+      "id": "bard",
+      "query": "What went wrong when Google first demonstrated Bard, and what did it cost?",
+      "kind": "answerable",
+      "report": {
+        "summary": "During the first public demo of Bard, the model supplied incorrect information about the James Webb Space Telescope, and the incident was associated with an estimated $100 billion drop in Google’s stock price. The notes do not detail any immediate service disruptions, public criticism, or other direct financial costs such as development or legal expenses, nor do they explain how the episode affected Google’s later AI strategy or public perception.",
+        "keyFindings": [
+          {
+            "text": "In its first public demo, Google’s Bard large‑language model provided wrong details about the James Webb Space Telescope.",
+            "citations": [
+              41
+            ]
+          },
+          {
+            "text": "The misinformation incident coincided with an approximate $100 billion decline in Google’s stock price.",
+            "citations": [
+              41
+            ]
+          }
+        ],
+        "opportunities": [],
+        "risks": [
+          {
+            "text": "The error triggered a massive market‑value loss of about $100 billion, illustrating the financial risk of AI demonstration failures.",
+            "citations": [
+              41
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": 41,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "RAG and LLM limitations"
+          }
+        ],
+        "review": {
+          "verdict": "passed",
+          "drafts": 1,
+          "chosenDraft": 1,
+          "openIssues": []
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 1,
+        "abstain": null,
+        "criticPass": 1,
+        "quality": 1
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage states Bard gave incorrect info about JWST."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage cites $100B decline in stock value."
+        },
+        {
+          "where": "risks[0]",
+          "supported": true,
+          "reason": "Passage notes $100B market‑value loss from the error."
+        }
+      ],
+      "missed": [],
+      "tokens": {
+        "input": 2148,
+        "output": 1150
+      },
+      "drafts": 1,
+      "ms": 3457,
+      "traceId": "cefd9b14bb914be9ba1f4b3245f6768a"
+    },
+    "definition": {
+      "id": "definition",
+      "query": "What is retrieval-augmented generation?",
+      "kind": "answerable",
+      "report": {
+        "summary": "Retrieval‑augmented generation (RAG) combines a large language model with a real‑time search over external documents, allowing the model to pull up‑to‑date information at inference time. This approach reduces the need for costly model retraining, improves factual accuracy, and can include source citations for transparency. The typical RAG pipeline embeds reference texts into a vector database, retrieves the most relevant passages for a user query, and injects them into the LLM prompt before generation, enabling applications such as data‑grounded chatbots and healthcare assistants.",
+        "keyFindings": [
+          {
+            "text": "RAG is a technique that enables large language models to retrieve and incorporate new information from external data sources before responding to a query.",
+            "citations": [
+              40
+            ]
+          },
+          {
+            "text": "Unlike standard language‑model generation that relies only on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources at inference time.",
+            "citations": [
+              40
+            ]
+          },
+          {
+            "text": "RAG reduces the need to retrain large language models with new data, saving computational resources and financial costs.",
+            "citations": [
+              40
+            ]
+          },
+          {
+            "text": "RAG allows models to include citations or source references in their responses, giving users transparency and the ability to verify the information.",
+            "citations": [
+              40
+            ]
+          },
+          {
+            "text": "By blending retrieval with generation, RAG helps reduce hallucinations and improves the factual accuracy of the output.",
+            "citations": [
+              40
+            ]
+          },
+          {
+            "text": "The RAG workflow begins by converting reference documents into embeddings stored in a vector database for efficient retrieval.",
+            "citations": [
+              43
+            ]
+          },
+          {
+            "text": "When a query arrives, a retriever selects the most relevant documents, which are injected into the LLM prompt; the LLM then generates its answer based on both the query and the retrieved documents, optionally using re‑ranking, context selection, or fine‑tuning.",
+            "citations": [
+              43
+            ]
+          },
+          {
+            "text": "The external knowledge base can be continuously augmented with new information, eliminating the need to retrain the model each time the data changes.",
+            "citations": [
+              42
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "RAG enables LLM‑based chatbots to access internal company data or generate responses grounded in authoritative external sources.",
+            "citations": [
+              40
+            ]
+          },
+          {
+            "text": "In healthcare, RAG is studied as a way to ground large language model outputs in external medical knowledge sources, improving reliability.",
+            "citations": [
+              44
+            ]
+          },
+          {
+            "text": "Providing citations and reducing hallucinations can increase user trust and facilitate verification of AI‑generated content.",
+            "citations": [
+              40
+            ]
+          }
+        ],
+        "risks": [],
+        "citations": [
+          {
+            "chunkId": 40,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "(intro)"
+          },
+          {
+            "chunkId": 43,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Process > RAG key stages"
+          },
+          {
+            "chunkId": 42,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Process"
+          },
+          {
+            "chunkId": 44,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Applications"
+          }
+        ],
+        "review": {
+          "verdict": "passed",
+          "drafts": 1,
+          "chosenDraft": 1,
+          "openIssues": []
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 0.9090909090909091,
+        "abstain": null,
+        "criticPass": 1,
+        "quality": 0.9696969696969697
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage 40 states RAG enables LLMs to retrieve and incorporate new information from external sources before responding."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage 40 explicitly contrasts RAG pulling relevant text from databases, documents, or web sources at inference time."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage 40 mentions RAG reduces need to retrain LLMs, saving computational and financial costs."
+        },
+        {
+          "where": "keyFindings[3]",
+          "supported": true,
+          "reason": "Passage 40 notes RAG allows LLMs to include sources in responses for transparency."
+        },
+        {
+          "where": "keyFindings[4]",
+          "supported": true,
+          "reason": "Passage 40 states RAG helps reduce hallucinations and improve factual accuracy."
+        },
+        {
+          "where": "keyFindings[5]",
+          "supported": true,
+          "reason": "Passage 43 describes converting reference documents into embeddings stored in a vector database."
+        },
+        {
+          "where": "keyFindings[6]",
+          "supported": true,
+          "reason": "Passage 43 explains retriever selects documents, injects into prompt, LLM generates answer, with optional re‑ranking, context selection, fine‑tuning."
+        },
+        {
+          "where": "keyFindings[7]",
+          "supported": true,
+          "reason": "Passage 42 states external knowledge base can be continuously augmented, eliminating retraining."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": true,
+          "reason": "Passage 40 gives example of chatbots accessing internal company data or authoritative sources."
+        },
+        {
+          "where": "opportunities[1]",
+          "supported": false,
+          "reason": "Passage 44 states RAG is studied in healthcare but notes challenges; does not claim it improves reliability."
+        },
+        {
+          "where": "opportunities[2]",
+          "supported": true,
+          "reason": "Passage 40 links citations and reduced hallucinations to increased trust and verification."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 3195,
+        "output": 2429
+      },
+      "drafts": 1,
+      "ms": 6163,
+      "traceId": "c47d75f9cc8c49c187d9db4e00ea040b",
+      "jobId": "c47d75f9-cc8c-49c1-87d9-db4e00ea040b"
+    },
+    "vs-retraining": {
+      "id": "vs-retraining",
+      "query": "Why would a team use RAG instead of retraining the model when information changes?",
+      "kind": "answerable",
+      "report": {
+        "summary": "RAG lets teams update information by augmenting an external knowledge base, avoiding the high computational and financial costs of full model retraining. It can prioritize new data through prompt stuffing and provide cited sources, which is valuable in fast‑changing domains such as healthcare. While RAG reduces but does not eliminate the need for periodic retraining and does not fully prevent hallucinations, architectural and operational challenges—like integrating retrieval components, maintaining indexes, and potential latency impacts—are not covered by the available notes and remain open questions.",
+        "keyFindings": [
+          {
+            "text": "RAG reduces the need to retrain large language models, saving computational and financial costs.",
+            "citations": [
+              40
+            ]
+          },
+          {
+            "text": "When new information becomes available, it can be added by augmenting the external knowledge base instead of retraining the entire model.",
+            "citations": [
+              42
+            ]
+          },
+          {
+            "text": "RAG uses prompt stuffing to place new information early in the prompt, encouraging the LLM to prioritize the supplied data over its pre‑existing training knowledge.",
+            "citations": [
+              41
+            ]
+          },
+          {
+            "text": "RAG lowers the frequency of model retraining but does not completely eliminate the need for occasional retraining.",
+            "citations": [
+              51
+            ]
+          },
+          {
+            "text": "RAG enables LLMs to include cited sources in their responses, allowing users to verify the accuracy and relevance of the generated content.",
+            "citations": [
+              40
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "Teams can quickly update system knowledge without incurring the high cost and time of full model retraining.",
+            "citations": [
+              40,
+              42
+            ]
+          },
+          {
+            "text": "Including citations allows users to verify information, which is valuable in regulated domains such as healthcare.",
+            "citations": [
+              40,
+              44
+            ]
+          },
+          {
+            "text": "RAG is well‑suited for applications that require grounding in frequently changing external data, reducing the operational burden of continuous model training.",
+            "citations": [
+              44,
+              42
+            ]
+          }
+        ],
+        "risks": [
+          {
+            "text": "RAG does not fully prevent hallucinations; models may still generate inaccurate answers even when pulling from factually correct sources.",
+            "citations": [
+              51
+            ]
+          },
+          {
+            "text": "Retrieval can return factually correct but misleading sources, and the model may misinterpret or merge outdated and updated information, leading to errors.",
+            "citations": [
+              52
+            ]
+          },
+          {
+            "text": "RAG reduces but does not eliminate the need for periodic model retraining, so teams must still plan for eventual updates.",
+            "citations": [
+              51
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": 40,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "(intro)"
+          },
+          {
+            "chunkId": 42,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Process"
+          },
+          {
+            "chunkId": 41,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "RAG and LLM limitations"
+          },
+          {
+            "chunkId": 51,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Challenges"
+          },
+          {
+            "chunkId": 44,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Applications"
+          },
+          {
+            "chunkId": 52,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Challenges > RAG poisoning"
+          }
+        ],
+        "review": {
+          "verdict": "unverified",
+          "drafts": 3,
+          "chosenDraft": 3,
+          "openIssues": [
+            {
+              "criterion": "complete",
+              "where": "summary",
+              "problem": "The draft does not explicitly acknowledge the open question of situations where retraining is still preferred over RAG, which is listed in the request and identified as a gap.",
+              "fix": "Add a sentence in the summary (or a separate 'openQuestions' section) stating that determining when retraining is preferred over RAG remains an unanswered question."
+            }
+          ]
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 1,
+        "abstain": null,
+        "criticPass": 0,
+        "quality": 1
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage 40 states RAG reduces need to retrain and saves computational and financial costs."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage 42 says new info can be added by augmenting external knowledge base instead of retraining."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage 41 explains RAG uses prompt stuffing to prioritize supplied data over training knowledge."
+        },
+        {
+          "where": "keyFindings[3]",
+          "supported": true,
+          "reason": "Passage 51 notes RAG lowers frequency of retraining but does not eliminate it entirely."
+        },
+        {
+          "where": "keyFindings[4]",
+          "supported": true,
+          "reason": "Passage 40 mentions RAG allows LLMs to include sources in responses for verification."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": true,
+          "reason": "Passages 40 and 42 both state RAG enables quick updates without full retraining."
+        },
+        {
+          "where": "opportunities[1]",
+          "supported": true,
+          "reason": "Passage 40 says RAG includes sources; passage 44 notes use in regulated domains like healthcare."
+        },
+        {
+          "where": "opportunities[2]",
+          "supported": true,
+          "reason": "Passages 44 and 42 describe RAG suited for grounding in frequently changing data, reducing training burden."
+        },
+        {
+          "where": "risks[0]",
+          "supported": true,
+          "reason": "Passage 51 states RAG does not fully prevent hallucinations."
+        },
+        {
+          "where": "risks[1]",
+          "supported": true,
+          "reason": "Passage 52 explains retrieval can return misleading sources and cause errors."
+        },
+        {
+          "where": "risks[2]",
+          "supported": true,
+          "reason": "Passage 51 notes RAG reduces but does not eliminate need for periodic retraining."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 10189,
+        "output": 6928
+      },
+      "drafts": 3,
+      "ms": 18177,
+      "traceId": "84970b397a014d108466ee08910326ca",
+      "jobId": "84970b39-7a01-4d10-8466-ee08910326ca"
+    },
+    "hallucinations": {
+      "id": "hallucinations",
+      "query": "Does RAG stop large language models from hallucinating?",
+      "kind": "answerable",
+      "report": {
+        "summary": "Retrieval‑augmented generation (RAG) adds an external document retrieval step to large language models, which can help ground their answers in up‑to‑date facts. The notes indicate that RAG can reduce factual errors and has been described as a way to “help LLMs stick to the facts,” but it does not completely stop hallucinations; models may still fabricate or misinterpret information, especially when retrieved sources are misleading or outdated. Improving retriever relevance through techniques such as Inverse Cloze Task training, supervised optimization, and re‑ranking, as well as adding context‑selection and fine‑tuning steps, are suggested ways to further lower hallucination risk. Nonetheless, the current evidence lacks quantitative measurements of hallucination reduction, leaving open how much RAG actually curtails hallucinations in practice.",
+        "keyFindings": [
+          {
+            "text": "RAG retrieves external documents and incorporates them into LLM prompts, allowing the model to blend retrieved information with its internal knowledge.",
+            "citations": [
+              40,
+              43
+            ]
+          },
+          {
+            "text": "RAG is reported to help reduce factual errors and hallucinations by grounding outputs in retrieved sources, but it does not fully prevent hallucinations; models can still generate misinformation around the source material.",
+            "citations": [
+              40,
+              41,
+              51
+            ]
+          },
+          {
+            "text": "Hallucinations can still arise because retrieved documents may be misleading or outdated, and the LLM may misinterpret correctly retrieved information.",
+            "citations": [
+              52,
+              44
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "Enhancing retriever quality through techniques like Inverse Cloze Task pre‑training, supervised optimization, and reranking can improve document relevance and thus strengthen grounding, potentially further lowering hallucination rates.",
+            "citations": [
+              47,
+              43
+            ]
+          },
+          {
+            "text": "Adding extra processing steps such as context selection and fine‑tuning of the LLM can improve output quality and reduce the chance of hallucination.",
+            "citations": [
+              43
+            ]
+          }
+        ],
+        "risks": [
+          {
+            "text": "RAG does not eliminate hallucinations; the LLM can still fabricate content even when source material is present.",
+            "citations": [
+              51
+            ]
+          },
+          {
+            "text": "Misinterpretation of correctly retrieved sources can lead to misinformation, limiting the reliability of RAG‑augmented responses.",
+            "citations": [
+              41
+            ]
+          },
+          {
+            "text": "Retrieval of factually correct but misleading or outdated sources can cause the model to merge conflicting information, resulting in hallucinations.",
+            "citations": [
+              52,
+              44
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": 40,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "(intro)"
+          },
+          {
+            "chunkId": 43,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Process > RAG key stages"
+          },
+          {
+            "chunkId": 41,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "RAG and LLM limitations"
+          },
+          {
+            "chunkId": 51,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Challenges"
+          },
+          {
+            "chunkId": 52,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Challenges > RAG poisoning"
+          },
+          {
+            "chunkId": 44,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Applications"
+          },
+          {
+            "chunkId": 47,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Retriever-centric methods"
+          }
+        ],
+        "review": {
+          "verdict": "passed",
+          "drafts": 1,
+          "chosenDraft": 1,
+          "openIssues": []
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 1,
+        "abstain": null,
+        "criticPass": 1,
+        "quality": 1
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passages 40 and 43 describe retrieval and incorporation into prompts."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passages 40, 41, and 51 state RAG reduces but does not eliminate hallucinations."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage 52 explains hallucinations from misleading or outdated sources; 44 notes challenges."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": true,
+          "reason": "Passages 47 and 43 list retriever improvements that strengthen grounding."
+        },
+        {
+          "where": "opportunities[1]",
+          "supported": true,
+          "reason": "Passage 43 mentions extra processing steps that improve output quality."
+        },
+        {
+          "where": "risks[0]",
+          "supported": true,
+          "reason": "Passage 51 explicitly says RAG does not eliminate hallucinations."
+        },
+        {
+          "where": "risks[1]",
+          "supported": true,
+          "reason": "Passage 41 cites misinterpretation leading to misinformation."
+        },
+        {
+          "where": "risks[2]",
+          "supported": true,
+          "reason": "Passage 52 details merging conflicting info; 44 notes ongoing challenges."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 3329,
+        "output": 2543
+      },
+      "drafts": 1,
+      "ms": 6566,
+      "traceId": "a151bcaac2ec4f80848b5f632c7b828c",
+      "jobId": "a151bcaa-c2ec-4f80-848b-5f632c7b828c"
+    },
+    "stages": {
+      "id": "stages",
+      "query": "What are the key stages of a RAG pipeline?",
+      "kind": "answerable",
+      "report": {
+        "summary": "A RAG pipeline first embeds reference data into vector embeddings stored in a vector database. When a query arrives, a retriever selects the most relevant documents—optionally applying re‑ranking, context selection, or fine‑tuning—before they are combined with the query via prompt engineering. The augmented prompt is fed to an LLM, which generates an answer using both the retrieved passages and its internal knowledge. The notes do not specify which ranking algorithms or scoring functions are used, nor do they detail integration methods beyond simple prompt concatenation; these remain open questions.",
+        "keyFindings": [
+          {
+            "text": "Reference data is transformed into vector embeddings and stored in a vector database for later retrieval.",
+            "citations": [
+              43
+            ]
+          },
+          {
+            "text": "When a user query arrives, a retriever selects the most relevant documents from the vector store using indexing‑dependent methods.",
+            "citations": [
+              43
+            ]
+          },
+          {
+            "text": "Retrieval methods depend on the type of indexing used.",
+            "citations": [
+              43
+            ]
+          },
+          {
+            "text": "Retrieved documents may be re‑ranked, filtered, or otherwise refined (e.g., context selection, fine‑tuning).",
+            "citations": [
+              43,
+              47
+            ]
+          },
+          {
+            "text": "The retrieved information is fed into the LLM via prompt engineering of the original user query.",
+            "citations": [
+              43
+            ]
+          },
+          {
+            "text": "The LLM generates output based on both the user query and the retrieved documents.",
+            "citations": [
+              42,
+              43
+            ]
+          },
+          {
+            "text": "RAG enables LLMs to answer using external information without retraining the model, simplifying updates to the knowledge base.",
+            "citations": [
+              40
+            ]
+          },
+          {
+            "text": "Retriever‑centric improvements include pre‑training with the Inverse Cloze Task, supervised KL‑divergence optimization, and reranking techniques.",
+            "citations": [
+              47
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "Adding a re‑ranking step can prioritize the most relevant documents, improving answer accuracy.",
+            "citations": [
+              47
+            ]
+          },
+          {
+            "text": "Pre‑training the retriever with tasks like the Inverse Cloze Task can enhance its ability to find pertinent passages.",
+            "citations": [
+              47
+            ]
+          },
+          {
+            "text": "Fine‑tuning or context‑selection mechanisms can tailor the retrieved set to specific domains, reducing noise.",
+            "citations": [
+              43
+            ]
+          }
+        ],
+        "risks": [],
+        "citations": [
+          {
+            "chunkId": 43,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Process > RAG key stages"
+          },
+          {
+            "chunkId": 47,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Retriever-centric methods"
+          },
+          {
+            "chunkId": 42,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Process"
+          },
+          {
+            "chunkId": 40,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "(intro)"
+          }
+        ],
+        "review": {
+          "verdict": "passed",
+          "drafts": 3,
+          "chosenDraft": 3,
+          "openIssues": []
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 1,
+        "abstain": null,
+        "criticPass": 1,
+        "quality": 1
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage 43 states embeddings stored in vector database."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage 43 describes retriever selecting relevant docs."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage 43 notes methods depend on indexing type."
+        },
+        {
+          "where": "keyFindings[3]",
+          "supported": true,
+          "reason": "Passages 43 and 47 mention re‑ranking, filtering, fine‑tuning."
+        },
+        {
+          "where": "keyFindings[4]",
+          "supported": true,
+          "reason": "Passage 43 says retrieved info fed via prompt engineering."
+        },
+        {
+          "where": "keyFindings[5]",
+          "supported": true,
+          "reason": "Passages 42 and 43 describe LLM generating from query and retrieved docs."
+        },
+        {
+          "where": "keyFindings[6]",
+          "supported": true,
+          "reason": "Passage 40 states RAG allows answering without retraining."
+        },
+        {
+          "where": "keyFindings[7]",
+          "supported": true,
+          "reason": "Passage 47 lists ICT pre‑training, KL‑divergence, reranking."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": true,
+          "reason": "Passage 47 cites reranking techniques improving relevance."
+        },
+        {
+          "where": "opportunities[1]",
+          "supported": true,
+          "reason": "Passage 47 cites ICT pre‑training enhancing retrieval."
+        },
+        {
+          "where": "opportunities[2]",
+          "supported": true,
+          "reason": "Passage 43 mentions fine‑tuning/context selection reducing noise."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 10209,
+        "output": 7284
+      },
+      "drafts": 3,
+      "ms": 18982,
+      "traceId": "de6f3bc2f8ae48aebb0c17e3fc510078",
+      "jobId": "de6f3bc2-f8ae-48ae-bb0c-17e3fc510078"
+    },
+    "data-types": {
+      "id": "data-types",
+      "query": "What kinds of data can RAG work with?",
+      "kind": "answerable",
+      "report": {
+        "summary": "RAG can work with unstructured text by converting it into vector embeddings stored in a vector database [43], and it can also incorporate semi‑structured and structured sources such as knowledge graphs [43]. Retrieval can draw from databases, uploaded documents, or web pages [40]. Additionally, tabular data can be included by keeping whole tables as chunks during processing [49]. The notes do not address other semi‑structured formats (e.g., JSON, XML, CSV) or multimedia content, leaving those capabilities open.",
+        "keyFindings": [
+          {
+            "text": "RAG can operate on unstructured data, usually text, by converting the content into vector embeddings that are stored in a vector database for retrieval.",
+            "citations": [
+              43
+            ]
+          },
+          {
+            "text": "RAG also supports semi‑structured and structured data, for example knowledge graphs, which can be embedded and indexed similarly.",
+            "citations": [
+              43
+            ]
+          },
+          {
+            "text": "RAG retrieves relevant text from sources such as databases, uploaded documents, or web pages, allowing it to incorporate external textual information.",
+            "citations": [
+              40
+            ]
+          },
+          {
+            "text": "When chunking documents, tables are kept as complete units, showing that tabular data can be included in RAG pipelines.",
+            "citations": [
+              49
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "Knowledge graphs can be embedded and indexed within RAG pipelines.",
+            "citations": [
+              43
+            ]
+          },
+          {
+            "text": "Tables can be kept as whole chunks for inclusion in RAG pipelines.",
+            "citations": [
+              49
+            ]
+          }
+        ],
+        "risks": [],
+        "citations": [
+          {
+            "chunkId": 43,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Process > RAG key stages"
+          },
+          {
+            "chunkId": 40,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "(intro)"
+          },
+          {
+            "chunkId": 49,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Chunking"
+          }
+        ],
+        "review": {
+          "verdict": "passed",
+          "drafts": 3,
+          "chosenDraft": 3,
+          "openIssues": []
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 1,
+        "abstain": null,
+        "criticPass": 1,
+        "quality": 1
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage 43 states RAG uses vector embeddings stored in a vector database for unstructured text."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage 43 lists semi‑structured and structured data, e.g., knowledge graphs, as supported by RAG."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage 40 confirms RAG retrieves text from databases, uploaded documents, or web sources."
+        },
+        {
+          "where": "keyFindings[3]",
+          "supported": true,
+          "reason": "Passage 49 notes tables are preserved as complete units during chunking."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": true,
+          "reason": "Passage 43 mentions knowledge graphs can be embedded and indexed in RAG."
+        },
+        {
+          "where": "opportunities[1]",
+          "supported": true,
+          "reason": "Passage 49 states tables can be kept as whole chunks for RAG."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 8820,
+        "output": 7364
+      },
+      "drafts": 3,
+      "ms": 19625,
+      "traceId": "d7197034a6624c7c8467d52a4cffea1d",
+      "jobId": "d7197034-a662-4c7c-8467-d52a4cffea1d"
+    },
+    "sparse-dense": {
+      "id": "sparse-dense",
+      "query": "What is the difference between sparse and dense vectors in retrieval?",
+      "kind": "answerable",
+      "report": {
+        "summary": "Sparse vectors are high‑dimensional, mostly zero vectors that encode each word as a one‑hot entry, while dense vectors are low‑dimensional embeddings that capture semantic meaning. Retrieval pipelines embed documents into either sparse or dense vectors and store them in a vector database for similarity search. Hybrid methods combine both representations to leverage fast sparse dot‑product calculations alongside semantic richness. The notes do not provide information on how these vectors are generated, their detailed advantages and disadvantages, their impact on accuracy, efficiency and scalability, preferred domains, or storage and computational requirements, leaving these questions open.",
+        "keyFindings": [
+          {
+            "text": "Sparse vectors encode each word as a one‑hot entry, giving a vector whose length equals the full vocabulary and containing mostly zeros.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Dense vectors embed the meaning of text into a much shorter vector with far fewer zero entries, capturing semantic relationships rather than exact word identity.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Hybrid approaches combine dense semantic vectors with sparse one‑hot vectors, allowing fast sparse dot‑product calculations while retaining semantic information.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Retrieval pipelines first transform documents into numerical embeddings, which are then stored in a vector database for later similarity search.",
+            "citations": [
+              43
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "Hybrid methods can improve retrieval speed by using efficient sparse dot‑product operations while still benefiting from the semantic richness of dense embeddings.",
+            "citations": [
+              46
+            ]
+          }
+        ],
+        "risks": [],
+        "citations": [
+          {
+            "chunkId": 46,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Encoder"
+          },
+          {
+            "chunkId": 43,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Process > RAG key stages"
+          }
+        ],
+        "review": {
+          "verdict": "passed",
+          "drafts": 2,
+          "chosenDraft": 2,
+          "openIssues": []
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 1,
+        "abstain": null,
+        "criticPass": 1,
+        "quality": 1
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage 46 states sparse vectors encode word identity, dictionary-length, mostly zeros."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage 46 describes dense vectors as compact, fewer zeros, encode meaning."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage 46 mentions hybrid combining dense and sparse one‑hot vectors, using sparse dot products."
+        },
+        {
+          "where": "keyFindings[3]",
+          "supported": true,
+          "reason": "Passage 43 explains documents are embedded, stored in vector database for retrieval."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": true,
+          "reason": "Passage 46 notes hybrid methods use efficient sparse dot products while retaining semantic info."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 5299,
+        "output": 3642
+      },
+      "drafts": 2,
+      "ms": 10364,
+      "traceId": "4ac8f9c695344e5f932470a62f869ba5",
+      "jobId": "4ac8f9c6-9534-4e5f-9324-70a62f869ba5"
+    },
+    "retriever": {
+      "id": "retriever",
+      "query": "How can the retriever itself be improved?",
+      "kind": "answerable",
+      "report": {
+        "summary": "The retriever can be strengthened by first pre‑training it with the Inverse Cloze Task, which teaches the model to predict masked text and capture retrieval patterns. Supervised fine‑tuning that aligns retrieval probabilities with the generator’s likelihood using KL‑divergence, together with a reranking step that reorders the top‑k retrieved passages, further improves relevance. Combining dense semantic vectors with sparse word‑level vectors in a hybrid index leverages both meaning and exact term matches, while dot‑product scoring paired with approximate nearest‑neighbor search speeds up retrieval and late‑interaction mechanisms refine the final ranking. Adding query‑expansion methods such as SPLADE and merging semantic results with traditional full‑text search in a hybrid search pipeline can increase accuracy and recall. The notes do not provide details on speed‑quality trade‑offs or evaluation protocols, so further study is needed to assess these aspects.",
+        "keyFindings": [
+          {
+            "text": "Pre‑training the retriever with the Inverse Cloze Task helps it learn retrieval patterns by predicting masked text within documents.",
+            "citations": [
+              47
+            ]
+          },
+          {
+            "text": "Supervised retriever optimization aligns retrieval probabilities with the generator model’s likelihood by retrieving top‑k vectors, scoring response perplexity, and minimizing KL divergence.",
+            "citations": [
+              47
+            ]
+          },
+          {
+            "text": "Reranking techniques can improve retriever performance by prioritizing the most relevant retrieved documents during training.",
+            "citations": [
+              47
+            ]
+          },
+          {
+            "text": "Dense vectors encode meaning in compact form, while sparse vectors encode word identity; combining them in hybrid approaches leverages both semantic richness and computational efficiency.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Optimizing similarity calculations with dot‑product scoring and approximate nearest‑neighbor (ANN) search improves retrieval efficiency compared with traditional K‑nearest‑neighbor searches.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Late Interaction mechanisms compare words more precisely after retrieval, refining document ranking and enhancing search relevance.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Methods such as SPLADE combined with query expansion strategies can increase search accuracy and recall.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Hybrid search mitigates missed facts by merging semantic vector results with traditional full‑text search results and applying effective scoring or reranking before generation.",
+            "citations": [
+              50
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "Apply Inverse Cloze Task pre‑training as an initial stage for the retriever.",
+            "citations": [
+              47
+            ]
+          },
+          {
+            "text": "Perform supervised fine‑tuning that minimizes KL divergence between retrieval scores and generator likelihood.",
+            "citations": [
+              47
+            ]
+          },
+          {
+            "text": "Add a reranking module that reorders the top‑k retrieved documents based on relevance during training.",
+            "citations": [
+              47
+            ]
+          },
+          {
+            "text": "Build a hybrid index that merges dense semantic vectors with sparse one‑hot vectors to capture both meaning and exact term matches.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Use dot‑product scoring with ANN search and incorporate late‑interaction mechanisms to accelerate retrieval while improving ranking precision.",
+            "citations": [
+              46
+            ]
+          }
+        ],
+        "risks": [],
+        "citations": [
+          {
+            "chunkId": 47,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Retriever-centric methods"
+          },
+          {
+            "chunkId": 46,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Encoder"
+          },
+          {
+            "chunkId": 50,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Hybrid search"
+          }
+        ],
+        "review": {
+          "verdict": "unverified",
+          "drafts": 3,
+          "chosenDraft": 3,
+          "openIssues": [
+            {
+              "criterion": "complete",
+              "where": "summary",
+              "problem": "The draft does not address the main limitations of current retriever architectures, which is one of the key questions.",
+              "fix": "Add a brief discussion of current retriever limitations (e.g., reliance on lexical matching, difficulty handling out‑of‑domain queries, scalability of dense indexes) and suggest how the techniques mentioned (hybrid models, late interaction, query expansion) can mitigate them."
+            },
+            {
+              "criterion": "complete",
+              "where": "summary",
+              "problem": "The draft omits guidance on how to evaluate retriever improvements with appropriate metrics and benchmark datasets.",
+              "fix": "Include a paragraph naming standard evaluation metrics (e.g., recall@k, MRR, nDCG) and benchmark suites (e.g., MS MARCO, Natural Questions, BEIR) and explain how they should be used to compare proposed enhancements."
+            }
+          ]
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 1,
+        "abstain": null,
+        "criticPass": 0,
+        "quality": 1
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage 47 explicitly states ICT pre‑training helps learn retrieval patterns by predicting masked text."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage 47 details supervised optimization retrieving top‑k, scoring perplexity, minimizing KL divergence."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage 47 states reranking refines performance by prioritizing relevant documents."
+        },
+        {
+          "where": "keyFindings[3]",
+          "supported": true,
+          "reason": "Passage 46 describes dense meaning, sparse identity, and hybrid combining for efficiency."
+        },
+        {
+          "where": "keyFindings[4]",
+          "supported": true,
+          "reason": "Passage 46 cites dot‑product scoring and ANN improving efficiency over KNN."
+        },
+        {
+          "where": "keyFindings[5]",
+          "supported": true,
+          "reason": "Passage 46 explains late interactions refine ranking and relevance."
+        },
+        {
+          "where": "keyFindings[6]",
+          "supported": true,
+          "reason": "Passage 46 mentions SPLADE with query expansion boosting accuracy and recall."
+        },
+        {
+          "where": "keyFindings[7]",
+          "supported": true,
+          "reason": "Passage 50 describes hybrid search merging vector and full‑text results with scoring before generation."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": true,
+          "reason": "Passage 47 supports applying ICT pre‑training."
+        },
+        {
+          "where": "opportunities[1]",
+          "supported": true,
+          "reason": "Passage 47 supports supervised fine‑tuning minimizing KL divergence."
+        },
+        {
+          "where": "opportunities[2]",
+          "supported": true,
+          "reason": "Passage 47 supports adding a reranking module."
+        },
+        {
+          "where": "opportunities[3]",
+          "supported": true,
+          "reason": "Passage 46 supports building a hybrid dense‑sparse index."
+        },
+        {
+          "where": "opportunities[4]",
+          "supported": true,
+          "reason": "Passage 46 supports dot‑product with ANN and late‑interaction mechanisms."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 11861,
+        "output": 8975
+      },
+      "drafts": 3,
+      "ms": 30188,
+      "traceId": "589f52f4d5e34cf7ac224c49466efdf1",
+      "jobId": "589f52f4-d5e3-4cf7-ac22-4c49466efdf1"
+    },
+    "retro": {
+      "id": "retro",
+      "query": "What is the Retro language model, and what are its trade-offs?",
+      "kind": "answerable",
+      "report": {
+        "summary": "Retro is a retrieval‑augmented generation (RAG) language model built from a Retro block that combines an attention layer, a chunked cross‑attention layer, and a feed‑forward layer. By pairing with a retriever, Retro can be about 25 times smaller than typical large language models while achieving comparable perplexity, but it must be trained from scratch, which incurs high computational cost. Early versions suffered reproducibility problems, leading to the Retro++ variant that adds in‑context RAG and improves reliability. The notes do not provide benchmark comparisons, detailed inference trade‑offs, or information on data requirements, bias, scalability, or optimal application domains, so those questions remain open.",
+        "keyFindings": [
+          {
+            "text": "Retro is a retrieval‑augmented generation language model built from a Retro block that combines an Attention layer, a Chunked Cross‑Attention layer, and a Feed‑Forward layer.",
+            "citations": [
+              48
+            ]
+          },
+          {
+            "text": "Integrating a retriever allows Retro to be about 25 times smaller than typical large language models while achieving comparable perplexity.",
+            "citations": [
+              48
+            ]
+          },
+          {
+            "text": "Retro is trained from scratch, which incurs a high computational cost for the training runs that the original RAG approach avoided.",
+            "citations": [
+              48
+            ]
+          },
+          {
+            "text": "The design hypothesis is that providing domain knowledge during training lets Retro allocate its reduced parameters mainly to language semantics rather than domain learning.",
+            "citations": [
+              48
+            ]
+          },
+          {
+            "text": "Early versions of Retro were reported as not reproducible, leading to a modified version called Retro++ that adds in‑context RAG and improves reproducibility.",
+            "citations": [
+              48
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "The reduced network size combined with comparable perplexity may be advantageous for environments with limited resources.",
+            "citations": [
+              48
+            ]
+          },
+          {
+            "text": "Retro++ adds in‑context RAG and resolves reproducibility issues, expanding practical applicability.",
+            "citations": [
+              48
+            ]
+          }
+        ],
+        "risks": [
+          {
+            "text": "Training Retro from scratch requires substantial computational resources, offsetting some benefits of the smaller model size.",
+            "citations": [
+              48
+            ]
+          },
+          {
+            "text": "Initial reproducibility problems indicate potential reliability challenges for early deployments.",
+            "citations": [
+              48
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": 48,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Language model"
+          }
+        ],
+        "review": {
+          "verdict": "unverified",
+          "drafts": 3,
+          "chosenDraft": 3,
+          "openIssues": [
+            {
+              "criterion": "grounded",
+              "where": "opportunities[0]",
+              "problem": "The opportunity claims that the reduced network size and comparable perplexity \"may be advantageous for environments with limited resources,\" which is not directly stated in the notes; the notes only provide the size and perplexity facts without mentioning any advantage.",
+              "fix": "Rephrase the opportunity to state only the factual observation, e.g., \"Retro’s network is about 25 times smaller than typical large models while achieving comparable perplexity (cites 48).\" Remove the speculative advantage claim."
+            },
+            {
+              "criterion": "grounded",
+              "where": "opportunities[1]",
+              "problem": "The opportunity says Retro++ \"expands practical applicability,\" a claim not found in the notes; the notes only mention that Retro++ adds in‑context RAG and improves reproducibility.",
+              "fix": "Limit the statement to the supported facts, such as \"Retro++ adds in‑context RAG and improves reproducibility (cites 48).\" Omit the unsubstantiated applicability claim."
+            }
+          ]
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 1,
+        "abstain": null,
+        "criticPass": 0,
+        "quality": 1
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage lists Retro block components."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage states 25‑time smaller network with comparable perplexity."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage notes high training cost due to training from scratch."
+        },
+        {
+          "where": "keyFindings[3]",
+          "supported": true,
+          "reason": "Passage explains hypothesis about domain knowledge and parameter allocation."
+        },
+        {
+          "where": "keyFindings[4]",
+          "supported": true,
+          "reason": "Passage reports reproducibility issues and Retro++ with in‑context RAG."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": true,
+          "reason": "Passage mentions reduced size and comparable perplexity."
+        },
+        {
+          "where": "opportunities[1]",
+          "supported": true,
+          "reason": "Passage describes Retro++ adding in‑context RAG and improved reproducibility."
+        },
+        {
+          "where": "risks[0]",
+          "supported": true,
+          "reason": "Passage cites high computational cost of training from scratch."
+        },
+        {
+          "where": "risks[1]",
+          "supported": true,
+          "reason": "Passage notes reproducibility problems indicating reliability concerns."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 9437,
+        "output": 6584
+      },
+      "drafts": 3,
+      "ms": 17905,
+      "traceId": "eac9e96f893341319e6441d4e22eb237",
+      "jobId": "eac9e96f-8933-4131-9e64-41d4e22eb237"
+    },
+    "chunking": {
+      "id": "chunking",
+      "query": "Which chunking strategies are used in RAG systems?",
+      "kind": "answerable",
+      "report": {
+        "summary": "RAG systems use several chunking strategies: fixed-length chunking splits text by a set token count, recursive chunking builds a hierarchy of paragraphs and sentences, semantic chunking groups text based on meaning, and document-structure-guided chunking respects titles and tables. Smaller chunks sharpen retrieval focus but can lose surrounding context, while larger chunks keep context at the cost of added irrelevant material and higher input usage. Adding overlap between adjacent chunks helps maintain continuity across boundaries. The notes do not specify how each strategy impacts retrieval relevance, latency, or optimal parameters, so those details remain open.",
+        "keyFindings": [
+          {
+            "text": "Fixed-length chunking splits documents by a fixed number of characters or tokens, which can cut sentences or separate pronouns from their antecedents.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Recursive chunking creates a hierarchy of separators such as paragraphs and sentences and enforces a size limit for each chunk.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Semantic chunking defines chunk boundaries based on meaning relationships, with embedding‑based variants comparing sentence representations using similarity thresholds.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Document‑structure‑guided chunking can start new chunks at titles and keep whole tables as individual units, as shown in a financial‑report processing method.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Smaller chunks increase retrieval focus but may omit surrounding context needed for interpretation.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Larger chunks preserve context but may add irrelevant material and consume more of the model’s input budget.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Adding overlap between adjacent chunks helps preserve continuity across chunk boundaries.",
+            "citations": [
+              49
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "Semantic chunking defines chunk boundaries based on meaning relationships, which may align chunks with semantic units.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Document‑structure‑guided chunking preserves important layout elements such as tables, which can be valuable for domains like finance.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Adding overlap between chunks mitigates loss of context at boundaries, supporting more coherent generation.",
+            "citations": [
+              49
+            ]
+          }
+        ],
+        "risks": [
+          {
+            "text": "Fixed-length chunking may split sentences and break pronoun‑antecedent links, harming comprehension.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Very small chunks can omit necessary surrounding context, reducing generation accuracy.",
+            "citations": [
+              49
+            ]
+          },
+          {
+            "text": "Very large chunks may introduce irrelevant material and exhaust the model’s input budget, lowering efficiency.",
+            "citations": [
+              49
+            ]
+          }
+        ],
+        "citations": [
+          {
+            "chunkId": 49,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Chunking"
+          }
+        ],
+        "review": {
+          "verdict": "unverified",
+          "drafts": 3,
+          "chosenDraft": 2,
+          "openIssues": [
+            {
+              "criterion": "grounded",
+              "where": "opportunities[0]",
+              "problem": "The claim that semantic chunking \"may align chunks with semantic units\" is not directly supported by the cited note; the note only describes that semantic chunking defines boundaries based on meaning relationships, without asserting alignment with semantic units.",
+              "fix": "Rephrase the opportunity to reflect only what the note states, e.g., \"Semantic chunking defines chunk boundaries based on meaning relationships, which could help create more semantically coherent chunks,\" or remove the unsupported inference."
+            }
+          ]
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 0.5384615384615384,
+        "abstain": null,
+        "criticPass": 0,
+        "quality": 0.8461538461538461
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage states fixed-length splits by character/token and may interrupt sentences or separate pronouns."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage describes recursive methods using paragraph/sentence hierarchy with size limit."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage explains semantic chunking based on meaning and embedding-based variants compare sentence representations."
+        },
+        {
+          "where": "keyFindings[3]",
+          "supported": true,
+          "reason": "Passage gives example of financial-report method starting chunks at titles and preserving tables."
+        },
+        {
+          "where": "keyFindings[4]",
+          "supported": true,
+          "reason": "Passage notes smaller chunks isolate info but omit context needed for interpretation."
+        },
+        {
+          "where": "keyFindings[5]",
+          "supported": true,
+          "reason": "Passage notes larger chunks retain context but may include irrelevant material and consume input budget."
+        },
+        {
+          "where": "keyFindings[6]",
+          "supported": true,
+          "reason": "Passage states overlap helps maintain continuity across boundaries."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": false,
+          "reason": "Passage does not state that semantic chunking may align chunks with semantic units."
+        },
+        {
+          "where": "opportunities[1]",
+          "supported": false,
+          "reason": "Passage does not claim value for finance domains."
+        },
+        {
+          "where": "opportunities[2]",
+          "supported": false,
+          "reason": "Passage does not mention coherent generation."
+        },
+        {
+          "where": "risks[0]",
+          "supported": false,
+          "reason": "Passage does not mention harming comprehension."
+        },
+        {
+          "where": "risks[1]",
+          "supported": false,
+          "reason": "Passage does not mention generation accuracy."
+        },
+        {
+          "where": "risks[2]",
+          "supported": false,
+          "reason": "Passage does not mention lowering efficiency."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 10282,
+        "output": 7950
+      },
+      "drafts": 3,
+      "ms": 20225,
+      "traceId": "1e4fd2ab34974406b6ea0a2ef9aeec73",
+      "jobId": "1e4fd2ab-3497-4406-b6ea-0a2ef9aeec73"
+    },
+    "hybrid": {
+      "id": "hybrid",
+      "query": "Why combine vector search with traditional full-text search?",
+      "kind": "answerable",
+      "report": {
+        "summary": "Combining vector search with traditional full‑text search brings together the meaning‑based matching of dense vectors and the exact keyword matching of sparse vectors. By merging the two result sets and reranking them, the hybrid approach reduces missed key facts and provides richer input for downstream language models. It also maintains fast retrieval by leveraging efficient sparse dot‑product operations while preserving the expressive power of dense representations. Techniques such as SPLADE with query‑expansion further improve accuracy and recall.",
+        "keyFindings": [
+          {
+            "text": "Merging vector and traditional full‑text result sets and applying effective scoring or reranking reduces missed key facts before feeding results to downstream models.",
+            "citations": [
+              50
+            ]
+          },
+          {
+            "text": "Dense vectors encode meaning while sparse vectors encode exact word identity, allowing hybrid approaches to unite semantic similarity with precise keyword matching.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Hybrid methods leverage the computational efficiency of sparse dot‑product operations together with the expressive power of dense vector representations.",
+            "citations": [
+              46
+            ]
+          },
+          {
+            "text": "Retrieval techniques that combine sparse representations such as SPLADE with query‑expansion strategies improve search accuracy and recall.",
+            "citations": [
+              46
+            ]
+          }
+        ],
+        "opportunities": [
+          {
+            "text": "Provides richer, combined retrieval results that can enhance the quality of downstream language‑model responses.",
+            "citations": [
+              50
+            ]
+          },
+          {
+            "text": "Enables cost‑effective scaling of search infrastructure by exploiting fast sparse operations while retaining semantic coverage.",
+            "citations": [
+              46
+            ]
+          }
+        ],
+        "risks": [],
+        "citations": [
+          {
+            "chunkId": 50,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Hybrid search"
+          },
+          {
+            "chunkId": 46,
+            "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+            "title": "Retrieval-augmented generation",
+            "section": "Improvements > Encoder"
+          }
+        ],
+        "review": {
+          "verdict": "unverified",
+          "drafts": 3,
+          "chosenDraft": 3,
+          "openIssues": [
+            {
+              "criterion": "complete",
+              "where": "summary / overall draft",
+              "problem": "The draft does not address several key questions from the request, such as differences in relevance, recall, and query semantics between vector and full‑text search; architectural and performance challenges; application scenarios; and ranking/merging design.",
+              "fix": "Add sections (or note in the summary) that acknowledge these unanswered questions as open gaps, indicating that the notes do not provide information on them."
+            }
+          ]
+        }
+      },
+      "scores": {
+        "citations": 1,
+        "coverage": 1,
+        "grounded": 1,
+        "abstain": null,
+        "criticPass": 0,
+        "quality": 1
+      },
+      "judged": [
+        {
+          "where": "keyFindings[0]",
+          "supported": true,
+          "reason": "Passage 50 describes merging vector and full-text results with scoring to reduce missed facts."
+        },
+        {
+          "where": "keyFindings[1]",
+          "supported": true,
+          "reason": "Passage 46 states sparse vectors encode word identity, dense encode meaning."
+        },
+        {
+          "where": "keyFindings[2]",
+          "supported": true,
+          "reason": "Passage 46 notes hybrid methods combine dense and sparse vectors, using efficient sparse dot products."
+        },
+        {
+          "where": "keyFindings[3]",
+          "supported": true,
+          "reason": "Passage 46 mentions SPLADE with query expansion improves accuracy and recall."
+        },
+        {
+          "where": "opportunities[0]",
+          "supported": true,
+          "reason": "Passage 50 explains combined retrieval results enhance downstream LM responses."
+        },
+        {
+          "where": "opportunities[1]",
+          "supported": true,
+          "reason": "Passage 46 highlights cost-effective scaling via fast sparse operations with semantic coverage."
+        }
+      ],
+      "judgeError": null,
+      "missed": [],
+      "tokens": {
+        "input": 8512,
+        "output": 6820
+      },
+      "drafts": 3,
+      "ms": 21270,
+      "traceId": "a5e63154dde04db6a37e0f9dca878400",
+      "jobId": "a5e63154-dde0-4db6-a37e-0f9dca878400"
+    }
+  }
+}

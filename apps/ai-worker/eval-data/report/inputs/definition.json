@@ -1,0 +1,160 @@
+{
+  "query": "What is retrieval-augmented generation?",
+  "model": "openai/gpt-oss-120b",
+  "createdAt": "2026-12-01T07:05:29.114Z",
+  "tokens": {
+    "input": 2814,
+    "output": 2108
+  },
+  "output": {
+    "plan": {
+      "topic": "Retrieval-Augmented Generation",
+      "summary": "The user wants to learn what retrieval‑augmented generation (RAG) is, including its definition, underlying mechanisms, advantages over standard generation, and typical applications.",
+      "keyQuestions": [
+        "What is the definition of retrieval‑augmented generation and how does it differ from standard language model generation?",
+        "What are the main components and workflow of a RAG system (e.g., retriever, generator, knowledge base)?",
+        "What benefits does RAG provide in terms of factual accuracy, relevance, and scalability?",
+        "What are common use‑cases and real‑world examples of retrieval‑augmented generation?"
+      ]
+    },
+    "sourceId": null,
+    "evidence": [
+      {
+        "chunkId": 40,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [],
+        "tokenCount": 475
+      },
+      {
+        "chunkId": 42,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process"
+        ],
+        "tokenCount": 152
+      },
+      {
+        "chunkId": 41,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "RAG and LLM limitations"
+        ],
+        "tokenCount": 348
+      },
+      {
+        "chunkId": 43,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process",
+          "RAG key stages"
+        ],
+        "tokenCount": 324
+      },
+      {
+        "chunkId": 44,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Applications"
+        ],
+        "tokenCount": 99
+      },
+      {
+        "chunkId": 48,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Language model"
+        ],
+        "tokenCount": 229
+      },
+      {
+        "chunkId": 51,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges"
+        ],
+        "tokenCount": 184
+      },
+      {
+        "chunkId": 47,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Retriever-centric methods"
+        ],
+        "tokenCount": 182
+      }
+    ],
+    "notes": {
+      "facts": [
+        {
+          "claim": "Retrieval‑augmented generation (RAG) is a technique that enables large language models to retrieve and incorporate new information from external data sources before responding to a query.",
+          "chunkId": 40
+        },
+        {
+          "claim": "Unlike standard language‑model generation that relies only on static training data, RAG pulls relevant text from databases, uploaded documents, or web sources at inference time.",
+          "chunkId": 40
+        },
+        {
+          "claim": "RAG reduces the need to retrain large language models with new data, saving computational resources and financial costs.",
+          "chunkId": 40
+        },
+        {
+          "claim": "RAG allows models to include citations or source references in their responses, giving users transparency and the ability to verify the information.",
+          "chunkId": 40
+        },
+        {
+          "claim": "By blending retrieval with generation, RAG helps reduce hallucinations and improves the factual accuracy of the output.",
+          "chunkId": 40
+        },
+        {
+          "claim": "The RAG workflow begins by converting reference documents into embeddings that are stored in a vector database for efficient retrieval.",
+          "chunkId": 43
+        },
+        {
+          "claim": "When a user query arrives, a retriever selects the most relevant documents, and these are injected into the LLM prompt through prompt‑engineering techniques.",
+          "chunkId": 43
+        },
+        {
+          "claim": "The LLM then generates its answer based on both the original query and the retrieved documents; optional steps may include re‑ranking, context selection, and fine‑tuning.",
+          "chunkId": 43
+        },
+        {
+          "claim": "The external knowledge base can be augmented with new information, eliminating the need to retrain the model each time the data changes.",
+          "chunkId": 42
+        },
+        {
+          "claim": "In healthcare, RAG is studied as a way to ground large language model outputs in external medical knowledge sources.",
+          "chunkId": 44
+        },
+        {
+          "claim": "RAG enables LLM‑based chatbots to access internal company data or generate responses that are grounded in authoritative external sources.",
+          "chunkId": 40
+        }
+      ],
+      "gaps": [
+        "Specific large‑scale industry deployments of RAG beyond healthcare and internal chatbots are not described",
+        "Quantitative evidence of scalability improvements such as latency or throughput is missing",
+        "Detailed comparison of relevance improvements versus standard generation is not provided",
+        "Real‑world case studies in domains like legal, finance, or education are absent",
+        "Explanation of how RAG systems handle continuous updates to the knowledge base over time is not covered"
+      ]
+    }
+  }
+}

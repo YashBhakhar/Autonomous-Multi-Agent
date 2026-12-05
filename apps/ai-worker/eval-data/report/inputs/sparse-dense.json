@@ -1,0 +1,115 @@
+{
+  "query": "What is the difference between sparse and dense vectors in retrieval?",
+  "model": "openai/gpt-oss-120b",
+  "createdAt": "2026-12-01T07:29:15.890Z",
+  "tokens": {
+    "input": 2569,
+    "output": 1508
+  },
+  "output": {
+    "plan": {
+      "topic": "Sparse vs Dense Vectors in Retrieval",
+      "summary": "The user wants to understand the differences between sparse and dense vector representations used in information retrieval, including how they are created, their pros and cons, and their impact on retrieval performance.",
+      "keyQuestions": [
+        "How are sparse and dense vectors generated from text or other data in retrieval systems?",
+        "What are the main advantages and disadvantages of using sparse versus dense vectors for indexing and searching?",
+        "How do sparse and dense vector representations affect retrieval accuracy, efficiency, and scalability?",
+        "In what scenarios or domains is one type of vector preferred over the other?",
+        "What are the typical storage and computational requirements for each vector type?"
+      ]
+    },
+    "sourceId": null,
+    "evidence": [
+      {
+        "chunkId": 46,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Encoder"
+        ],
+        "tokenCount": 315
+      },
+      {
+        "chunkId": 43,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process",
+          "RAG key stages"
+        ],
+        "tokenCount": 324
+      },
+      {
+        "chunkId": 47,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Retriever-centric methods"
+        ],
+        "tokenCount": 182
+      },
+      {
+        "chunkId": 49,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Chunking"
+        ],
+        "tokenCount": 412
+      },
+      {
+        "chunkId": 50,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Hybrid search"
+        ],
+        "tokenCount": 107
+      },
+      {
+        "chunkId": 40,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [],
+        "tokenCount": 475
+      }
+    ],
+    "notes": {
+      "facts": [
+        {
+          "claim": "Sparse vectors represent the identity of each word, have a length equal to the vocabulary size, and are mostly zeros.",
+          "chunkId": 46
+        },
+        {
+          "claim": "Dense vectors capture semantic meaning, are much shorter than the vocabulary size, and contain far fewer zero entries.",
+          "chunkId": 46
+        },
+        {
+          "claim": "Hybrid methods merge dense semantic vectors with sparse one‑hot vectors, using the faster sparse dot‑product calculations alongside dense representations.",
+          "chunkId": 46
+        },
+        {
+          "claim": "Retrieval pipelines first transform documents into numerical embeddings, which are then stored in a vector database for later similarity search.",
+          "chunkId": 43
+        }
+      ],
+      "gaps": [
+        "How are sparse and dense vectors generated from text or other data in retrieval systems?",
+        "What are the main advantages and disadvantages of using sparse versus dense vectors for indexing and searching?",
+        "How do sparse and dense vector representations affect retrieval accuracy, efficiency, and scalability?",
+        "In what scenarios or domains is one type of vector preferred over the other?",
+        "What are the typical storage and computational requirements for each vector type?"
+      ]
+    }
+  }
+}

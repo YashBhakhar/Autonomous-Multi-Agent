@@ -1,0 +1,48 @@
+{
+  "name": "@repo/api-gateway",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc-watch -p tsconfig.build.json --noClear --onSuccess \"node --env-file-if-exists=../../.env --enable-source-maps dist/main.js\"",
+    "start": "node --env-file-if-exists=../../.env --enable-source-maps dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@bull-board/api": "~9.11.0",
+    "@bull-board/express": "~9.11.0",
+    "@bull-board/nestjs": "~9.11.0",
+    "@nestjs/bull-shared": "^12.0.2",
+    "@nestjs/bullmq": "^12.0.2",
+    "@nestjs/common": "^12.5.1",
+    "@nestjs/core": "^12.5.1",
+    "@nestjs/platform-express": "^12.5.1",
+    "@nestjs/throttler": "~6.7.1",
+    "@repo/ai-core": "workspace:*",
+    "@repo/config": "workspace:*",
+    "@repo/db": "workspace:*",
+    "@repo/shared-types": "workspace:*",
+    "bullmq": "^6.7.7",
+    "drizzle-orm": "^0.45.4",
+    "ioredis": "^6.0.0",
+    "nestjs-pino": "5.3.1",
+    "pino": "10.4.0",
+    "pino-http": "11.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.5",
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "^10.15.0",
+    "tsc-watch": "^7.2.1",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.0"
+  }
+}

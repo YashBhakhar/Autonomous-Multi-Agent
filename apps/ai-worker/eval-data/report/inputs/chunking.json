@@ -1,0 +1,144 @@
+{
+  "query": "Which chunking strategies are used in RAG systems?",
+  "model": "openai/gpt-oss-120b",
+  "createdAt": "2026-12-01T07:40:15.584Z",
+  "tokens": {
+    "input": 2936,
+    "output": 1715
+  },
+  "output": {
+    "plan": {
+      "topic": "Chunking Strategies in Retrieval-Augmented Generation (RAG) Systems",
+      "summary": "The user wants to identify the different chunking approaches employed in Retrieval‑Augmented Generation pipelines, understand how they work, and evaluate their effects on retrieval and generation performance.",
+      "keyQuestions": [
+        "What are the main chunking methods (e.g., fixed‑size, semantic, hierarchical, sliding‑window) used in RAG systems?",
+        "How does each chunking strategy influence retrieval relevance, latency, and downstream generation quality?",
+        "What are the typical trade‑offs (e.g., chunk size, overlap, computational cost) associated with each approach?",
+        "How are chunking strategies implemented in popular RAG frameworks or libraries?",
+        "What guidelines exist for selecting or tuning a chunking strategy for a specific domain or dataset?"
+      ]
+    },
+    "sourceId": null,
+    "evidence": [
+      {
+        "chunkId": 49,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Chunking"
+        ],
+        "tokenCount": 412
+      },
+      {
+        "chunkId": 40,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [],
+        "tokenCount": 475
+      },
+      {
+        "chunkId": 43,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process",
+          "RAG key stages"
+        ],
+        "tokenCount": 324
+      },
+      {
+        "chunkId": 48,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Language model"
+        ],
+        "tokenCount": 229
+      },
+      {
+        "chunkId": 46,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Encoder"
+        ],
+        "tokenCount": 315
+      },
+      {
+        "chunkId": 47,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Retriever-centric methods"
+        ],
+        "tokenCount": 182
+      },
+      {
+        "chunkId": 50,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Hybrid search"
+        ],
+        "tokenCount": 107
+      },
+      {
+        "chunkId": 42,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process"
+        ],
+        "tokenCount": 152
+      }
+    ],
+    "notes": {
+      "facts": [
+        {
+          "claim": "Fixed-length chunking splits documents by a fixed number of characters or tokens, which can cut sentences or separate pronouns from their antecedents.",
+          "chunkId": 49
+        },
+        {
+          "claim": "Recursive chunking creates a hierarchy of separators such as paragraphs and sentences and enforces a size limit for each chunk.",
+          "chunkId": 49
+        },
+        {
+          "claim": "Semantic chunking defines chunk boundaries based on meaning relationships, with embedding‑based variants comparing sentence representations using similarity thresholds.",
+          "chunkId": 49
+        },
+        {
+          "claim": "Document‑structure‑guided chunking can start new chunks at titles and keep whole tables as individual units, as demonstrated in a financial‑report processing method.",
+          "chunkId": 49
+        },
+        {
+          "claim": "Smaller chunks increase retrieval focus but may omit surrounding context needed for interpretation, while larger chunks preserve context but may add irrelevant material and consume more of the model’s input budget.",
+          "chunkId": 49
+        },
+        {
+          "claim": "Adding overlap between adjacent chunks helps preserve continuity across chunk boundaries.",
+          "chunkId": 49
+        }
+      ],
+      "gaps": [
+        "How each chunking strategy specifically impacts retrieval relevance, latency, and downstream generation quality.",
+        "Detailed trade‑offs such as computational cost, optimal chunk size, and overlap amount for each method.",
+        "How chunking strategies are implemented in popular RAG frameworks or libraries.",
+        "Guidelines for selecting or tuning a chunking strategy for a particular domain or dataset.",
+        "Empirical comparisons or best‑practice recommendations among the chunking methods."
+      ]
+    }
+  }
+}

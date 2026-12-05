@@ -1,0 +1,18 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+allowBuilds:
+  esbuild: true
+  # Optional native speed-up for msgpackr (used by BullMQ). Pure JS works fine.
+  msgpackr-extract: false
+minimumReleaseAgeExclude:
+  - "@nestjs/common@12.5.1"
+  - "@nestjs/core@12.5.1"
+  - "@nestjs/platform-express@12.5.1"
+  - bullmq@6.7.7
+overrides:
+  # One copy of the OpenTelemetry API for the whole workspace. ai-core pins
+  # 1.9.1 because @opentelemetry/sdk-trace-base 2.12 wants <1.10; langsmith
+  # (via @langchain/core) would otherwise pull in 1.10.0 for ai-worker, and two
+  # copies of the API can split the global tracer and lose spans.
+  "@opentelemetry/api": "1.9.1"

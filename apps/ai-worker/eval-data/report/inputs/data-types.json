@@ -1,0 +1,133 @@
+{
+  "query": "What kinds of data can RAG work with?",
+  "model": "openai/gpt-oss-120b",
+  "createdAt": "2026-12-01T07:25:55.268Z",
+  "tokens": {
+    "input": 2963,
+    "output": 1577
+  },
+  "output": {
+    "plan": {
+      "topic": "Data Types for Retrieval‑Augmented Generation (RAG)",
+      "summary": "The user wants to discover which types of data—structured, unstructured, semi‑structured, or multimedia—can be used as inputs for Retrieval‑Augmented Generation systems and what constraints apply.",
+      "keyQuestions": [
+        "Which structured data formats (e.g., tables, databases) are compatible with RAG pipelines?",
+        "How does RAG handle unstructured text sources such as documents, web pages, or plain text?",
+        "What support exists for semi‑structured formats like JSON, XML, or CSV within RAG?",
+        "Can multimedia content (images, audio, video) be incorporated into RAG, and if so, how?",
+        "What preprocessing or embedding techniques are required for each data type to work effectively with RAG?"
+      ]
+    },
+    "sourceId": null,
+    "evidence": [
+      {
+        "chunkId": 43,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process",
+          "RAG key stages"
+        ],
+        "tokenCount": 324
+      },
+      {
+        "chunkId": 40,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [],
+        "tokenCount": 475
+      },
+      {
+        "chunkId": 42,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Process"
+        ],
+        "tokenCount": 152
+      },
+      {
+        "chunkId": 49,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Improvements",
+          "Chunking"
+        ],
+        "tokenCount": 412
+      },
+      {
+        "chunkId": 52,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges",
+          "RAG poisoning"
+        ],
+        "tokenCount": 213
+      },
+      {
+        "chunkId": 51,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Challenges"
+        ],
+        "tokenCount": 184
+      },
+      {
+        "chunkId": 41,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "RAG and LLM limitations"
+        ],
+        "tokenCount": 348
+      },
+      {
+        "chunkId": 44,
+        "sourceId": "bdc0a525-1372-4dab-ad3b-e6e9fd3cf214",
+        "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
+        "title": "Retrieval-augmented generation",
+        "headingPath": [
+          "Applications"
+        ],
+        "tokenCount": 99
+      }
+    ],
+    "notes": {
+      "facts": [
+        {
+          "claim": "RAG can operate on unstructured data, usually text, by converting the content into vector embeddings that are stored in a vector database for retrieval.",
+          "chunkId": 43
+        },
+        {
+          "claim": "RAG also supports semi‑structured and structured data, for example knowledge graphs, which can be embedded and indexed similarly.",
+          "chunkId": 43
+        },
+        {
+          "claim": "RAG retrieves relevant text from sources such as databases, uploaded documents, or web pages, allowing it to incorporate external textual information.",
+          "chunkId": 40
+        },
+        {
+          "claim": "When chunking documents, tables are kept as complete units, showing that tabular data can be included in RAG pipelines.",
+          "chunkId": 49
+        }
+      ],
+      "gaps": [
+        "Which structured data formats (e.g., tables, databases) are compatible with RAG pipelines?",
+        "How does RAG handle unstructured text sources such as documents, web pages, or plain text?",
+        "What support exists for semi‑structured formats like JSON, XML, or CSV within RAG?",
+        "Can multimedia content (images, audio, video) be incorporated into RAG, and if so, how?",
+        "What preprocessing or embedding techniques are required for each data type to work effectively with RAG?"
+      ]
+    }
+  }
+}
