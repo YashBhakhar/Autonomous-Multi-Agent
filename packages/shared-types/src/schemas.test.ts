@@ -24,7 +24,6 @@ describe("JobInputSchema", () => {
       url: "https://example.com/article",
     });
     expect(result.success).toBe(true);
-    // .trim() is a transform: the parsed value is cleaned, not just checked.
     expect(result.data?.query).toBe("pgvector HNSW vs IVFFlat");
   });
 
@@ -71,7 +70,6 @@ describe("JobEventSchema (discriminated union)", () => {
   });
 
   it("rejects an event missing a field required by its type", () => {
-    // "failed" requires `error`.
     expect(JobEventSchema.safeParse({ type: "failed", jobId, at }).success).toBe(false);
   });
 
@@ -105,7 +103,6 @@ describe("JobEventSchema (discriminated union)", () => {
   it("narrows the type after checking `type`", () => {
     const event = JobEventSchema.parse({ type: "failed", jobId, at, error: "boom" });
     if (event.type === "failed") {
-      // TypeScript knows `error` exists here. Outside this branch it would not compile.
       expect(event.error).toBe("boom");
     }
     expect(isTerminalEvent(event)).toBe(true);

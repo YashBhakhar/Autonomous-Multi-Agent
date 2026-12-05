@@ -1,14 +1,3 @@
-/**
- * Phase 10.3: compares two report-eval runs (no LLM calls).
- *
- *   pnpm eval:compare analyst-v1 analyst-v2
- *   pnpm eval:compare analyst-v1               → one run's summary
- *
- * Prints the mean of every score for A and B with the difference, the cost
- * (tokens, drafts), and the cases that changed most, with what the judge
- * rejected and which expected terms were missed, so a number can be traced
- * back to the reports that produced it.
- */
 import { existsSync, readFileSync } from "node:fs";
 import { REPORT_CASES } from "./report-cases.js";
 import { SCORE_NAMES, compareCases, rescoreRun, summariseRun } from "./report-scores.js";
@@ -24,7 +13,7 @@ if (names.length < 1 || names.length > 2) {
 function load(name: string): RunResult {
   const file = new URL(`${name}.json`, RUNS_DIR);
   if (!existsSync(file)) throw new Error(`no run "${name}" in ${RUNS_DIR.pathname}`);
-  // Graded with the CURRENT scorers (the judge verdicts are reused as stored).
+  // rescored with the current scorers; stored judge verdicts are reused
   return rescoreRun(JSON.parse(readFileSync(file, "utf8")) as RunResult, REPORT_CASES);
 }
 

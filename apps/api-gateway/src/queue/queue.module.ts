@@ -4,30 +4,18 @@ import { Module } from "@nestjs/common";
 import type { Redis } from "ioredis";
 import { REDIS } from "../redis/redis.module.js";
 
-/**
- * Registers the BullMQ queues this app PRODUCES to. It doesn't consume any:
- * the ai-worker (Phase 3.3) does that, in another process.
- *
- * Exports BullModule so any module that imports QueueModule can use
- * `@InjectQueue(RESEARCH_QUEUE)`.
- */
+// producer only; the ai-worker consumes these
 const bullModules = [
-  // Shared config for every queue: use the client from RedisModule (global).
   BullModule.forRootAsync({
     inject: [REDIS],
     useFactory: (redis: Redis) => ({ connection: redis }),
   }),
-  // Creates a `Queue` instance named "research" as a provider.
   BullModule.registerQueue({
     name: RESEARCH_QUEUE,
-    // Applied to every `add()` on this queue. Retry policy is set by the
-    // PRODUCER and stored on each job in Redis (job.opts), so changing it here
-    // only affects jobs added afterwards.
-    // 3 attempts, with Phase 5.5's provider-aware backoff (see RESEARCH_JOB_OPTIONS).
+    // retry policy is stored per job at add() time, so changes only affect new jobs
     defaultJobOptions: RESEARCH_JOB_OPTIONS,
   }),
-  // Phase 8.2: the worker's housekeeping queue. The gateway never adds to it;
-  // it's registered so Bull Board can show the hourly sweep and its results.
+  // never added to here; registered only so bull board can show it
   BullModule.registerQueue({ name: MAINTENANCE_QUEUE }),
 ];
 

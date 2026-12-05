@@ -70,7 +70,7 @@ describe("mergeTinyChunks", () => {
 
   it("leaves a tiny chunk alone when merging would exceed chunkTokens or cross sections", () => {
     const result = mergeTinyChunks(
-      // 199 + "tiny" > 200 backward; forward crosses from A to B.
+      // 199 + "tiny" > 200 backward; forward crosses from A to B
       [chunk(0, ["A"], big(199)), chunk(1, ["A"], "tiny"), chunk(2, ["B"], big(199))],
       200,
     );
@@ -82,7 +82,6 @@ describe("mergeTinyChunks", () => {
     expect(joinWithoutOverlap(`First part. ${overlap}`, `${overlap} Second part.`)).toBe(
       `First part. ${overlap} Second part.`,
     );
-    // A coincidence of a few characters is not an overlap:
     expect(joinWithoutOverlap("ends with e", "e starts")).toBe("ends with e\n\ne starts");
   });
 });

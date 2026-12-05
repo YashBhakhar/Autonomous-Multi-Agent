@@ -1,26 +1,4 @@
-/**
- * Phase 7.6 "Done when": killing the worker during the Analyst step and
- * restarting it skips the Researcher. Run with `pnpm verify:checkpoint`
- * from the repo root (`-- --keep-job` keeps the job to look at in the browser).
- *
- *  1. Queues a REAL job (no URL: it searches the whole corpus) on a SCRATCH
- *     queue, and starts worker 1 as a CHILD PROCESS
- *     (verify-checkpoint-worker.ts).
- *  2. The moment `analyst` step_started appears, HARD-KILLS worker 1
- *     (TerminateProcess on Windows, SIGKILL elsewhere): no cleanup code runs,
- *     like a crash or an OOM kill.
- *  3. Reads what LangGraph saved for the job's thread: the next node must
- *     be the analyst, with the researcher's notes already in the state.
- *  4. Starts worker 2. BullMQ notices the dead worker's job (its lock
- *     expires: the "stalled" check) and hands it to worker 2, whose processor
- *     resumes from the saved state.
- *  5. Checks the event log, and deletes everything it created.
- *
- * Costs one real job (~5–8 Groq calls, ~15–25k tokens, plus the killed
- * analyst call) and 1 Gemini embedding call. Takes ~2–5 min: up to ~90 s of
- * it is BullMQ waiting for the dead worker's lock to expire.
- * Exits 1 on any failure.
- */
+// pnpm verify:checkpoint [-- --keep-job]
 import { type ChildProcess, spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -44,8 +22,7 @@ const queueName = `research-checkpoint-${Date.now()}`;
 const queue = new Queue<ResearchJobData>(queueName, { connection: redis });
 const checkpointer = await createCheckpointer(pool);
 
-// Only to READ the saved state: getState() needs the graph's shape (its
-// nodes and edges), not working nodes.
+// only used for getState(), which needs the graph shape, not working nodes
 const unused = () => Promise.reject(new Error("not run"));
 const shape = buildResearchGraph(
   { researcher: unused, analyst: unused, critic: unused },
@@ -60,13 +37,12 @@ const check = (ok: boolean, msg: string) => {
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const clock = () => new Date().toTimeString().slice(0, 8);
 
-/** Starts a worker child process; its output is shown with a prefix and kept. */
 function startWorker(label: string) {
   const script = fileURLToPath(new URL("./verify-checkpoint-worker.ts", import.meta.url));
-  // node itself (not pnpm or a shell), so kill() hits the worker process.
+  // spawn node directly, not via pnpm/shell, so kill() hits the worker
   const child = spawn(process.execPath, ["--import", "tsx", script, queueName], {
     stdio: ["pipe", "pipe", "pipe"],
-    env: process.env, // this process was started with the .env loaded
+    env: process.env,
   });
   const lines: string[] = [];
   for (const stream of [child.stdout, child.stderr]) {
@@ -99,7 +75,6 @@ let worker1: ReturnType<typeof startWorker> | undefined;
 let worker2: ReturnType<typeof startWorker> | undefined;
 
 try {
-  // --- 1. A real job, and worker 1 -------------------------------------------
   const [row] = await db
     .insert(jobs)
     .values({
@@ -113,7 +88,6 @@ try {
   await queue.add(RESEARCH_JOB, { jobId }, { ...RESEARCH_JOB_OPTIONS, jobId });
   worker1 = startWorker("worker 1");
 
-  // --- 2. Kill it as soon as the analyst starts ------------------------------
   let deadline = Date.now() + 5 * 60_000;
   for (;;) {
     const events = await eventsOf(jobId);
@@ -130,7 +104,6 @@ try {
   const lastIdAtKill = atKill.at(-1)?.id ?? 0;
   console.log(`\n💥 ${clock()} killed worker 1 (pid ${worker1.child.pid}) during the analyst\n`);
 
-  // --- 3. What did LangGraph save? -------------------------------------------
   const saved = await shape.getState(config);
   const state = saved.values as Partial<ResearchStateType>;
   console.log(`LangGraph's saved state for thread ${jobId.slice(0, 8)}…:`);
@@ -145,7 +118,6 @@ try {
   ).rows;
   console.log(`  rows in ${CHECKPOINT_SCHEMA}.checkpoints: ${savedRows}\n`);
 
-  // --- 4. Worker 2 takes over --------------------------------------------------
   console.log("Starting worker 2 (BullMQ re-queues the job once the dead worker's lock expires)…");
   worker2 = startWorker("worker 2");
   deadline = Date.now() + 10 * 60_000;
@@ -157,7 +129,6 @@ try {
     status = j?.status ?? "missing";
   }
 
-  // --- 5. Checks ---------------------------------------------------------------
   const events = await eventsOf(jobId);
   const count = (type: string, step: string, iteration = 1) =>
     events.filter((e) => isStep(e, type, step, iteration)).length;
@@ -217,18 +188,17 @@ try {
     `the job's checkpoints were deleted once it completed (${leftRows} rows left, ${savedRows} at the kill)`,
   );
 } finally {
-  // --- Clean up: workers, queue, job, checkpoints ------------------------------
   for (const w of [worker1, worker2]) {
     if (w && alive(w.child)) {
-      w.child.stdin?.write("stop\n"); // close politely, then make sure
+      w.child.stdin?.write("stop\n");
       await Promise.race([w.exited, sleep(10_000)]);
       if (alive(w.child)) w.child.kill("SIGKILL");
     }
   }
   await queue.obliterate({ force: true });
   await queue.close();
-  if (jobId && !keepJob) await db.delete(jobs).where(eq(jobs.id, jobId)); // events cascade
-  if (jobId) await checkpointer.deleteThread(jobId); // no FK to jobs
+  if (jobId && !keepJob) await db.delete(jobs).where(eq(jobs.id, jobId));
+  if (jobId) await checkpointer.deleteThread(jobId); // no fk to jobs, so no cascade
   await redis.quit();
   await pool.end();
   console.log(

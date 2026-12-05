@@ -9,18 +9,6 @@ import { applyEvent, emptyTimeline } from "@/lib/timeline";
 
 export type { Connection };
 
-/**
- * Phase 9.2: React glue around `openJobStream` (lib/job-stream-client.ts,
- * which holds the reconnect logic): folds events into the timeline and
- * exposes the connection state for the indicator.
- *
- * Duplicates after a reconnect are harmless: the reducer ignores ids it has
- * already applied.
- *
- * @param onEvent Called after each event is applied (e.g. to refresh the
- *   server-rendered parts of the page). Always the LATEST callback: it's
- *   wrapped in useEffectEvent, so passing a new function doesn't reopen the stream.
- */
 export function useJobStream(
   jobId: string,
   initialStatus: JobStatus,
@@ -29,8 +17,7 @@ export function useJobStream(
   const [timeline, dispatch] = useReducer(applyEvent, emptyTimeline);
   const [connection, setConnection] = useState<Connection>({ state: "connecting" });
   const reconnectNow = useRef<() => void>(() => {});
-  // useEffectEvent: a function the effect can call that always sees the
-  // latest props, WITHOUT being an effect dependency.
+  // a new onEvent each render must not reopen the stream
   const handleEvent = useEffectEvent(onEvent);
 
   useEffect(() => {
@@ -44,13 +31,12 @@ export function useJobStream(
       onConnection: setConnection,
     });
     reconnectNow.current = () => stream.reconnectNow();
-    // The network came back: retry at once instead of waiting out the backoff.
+    // skip the remaining backoff when the network comes back
     const onOnline = () => {
       if (stream.reconnecting) stream.reconnectNow();
     };
     window.addEventListener("online", onOnline);
 
-    // Runs on unmount (and between React StrictMode's double-run in dev).
     return () => {
       stream.close();
       window.removeEventListener("online", onOnline);

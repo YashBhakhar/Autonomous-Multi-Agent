@@ -6,38 +6,20 @@ import { DB } from "../database/database.module.js";
 import { buildStats } from "./stats.js";
 import type { Row } from "./stats.js";
 
-/** A duration in milliseconds, from a Postgres interval. */
 const ms = (interval: ReturnType<typeof sql>) => sql`extract(epoch from (${interval})) * 1000`;
 
-/**
- * How long the person waited for the report, in ms. The gateway creates the
- * job row AFTER the cache lookup (~0.5 s: it embeds the question), so
- * finished_at - created_at alone misses it, and is 0 for a cache hit (both
- * timestamps come from one transaction's now()). Add the measured lookup back.
- */
+// the row is created after the cache lookup, so add the lookup time back in
 const answerMs = sql`${ms(sql`j.finished_at - j.created_at`)} + coalesce(j.cache_lookup_ms, 0)`;
 
-/** Answered from a cache: no step ran, so it's left out of run times and failure rates. */
+// cache hits are excluded from run times and failure rates
 const isHit = sql`coalesce(j.cache_status in ('exact_hit', 'semantic_hit'), false)`;
 
-/**
- * Phase 9.4: the stats page's numbers, straight from Postgres.
- *
- * Raw SQL rather than the query builder: this is reporting (FILTER clauses,
- * percentiles, JSON fields), where SQL is the clearer language.
- *
- * All four queries run in ONE read-only REPEATABLE READ transaction: they see
- * the same snapshot of the database, so the numbers agree with each other. (In
- * the default READ COMMITTED, a job finishing between two queries could be
- * "running" in one and "completed" in the next.) `now()` is the
- * transaction's start time, so the window is the same for all four, too.
- */
+// repeatable read so all four queries see the same snapshot and the numbers agree
 @Injectable()
 export class StatsService {
   constructor(@Inject(DB) private readonly db: Database) {}
 
   async get(days: number | null): Promise<Stats> {
-    // Jobs SUBMITTED in the window. Every query filters the same way.
     const inWindow =
       days === null ? sql`true` : sql`j.created_at >= now() - make_interval(days => ${days})`;
 
@@ -78,7 +60,6 @@ export class StatsService {
           where ${inWindow}
         `);
 
-        // One row per completed PASS of a step (the worker measures durationMs).
         const steps = await rows(sql`
           select e.payload->>'step' as step,
                  count(*) as passes,
@@ -92,7 +73,7 @@ export class StatsService {
           group by 1
         `);
 
-        // Tokens per step: llm_usage events include retries and repairs.
+        // llm_usage includes retries and repairs
         const usage = await rows(sql`
           select e.payload->>'step' as step,
                  sum((e.payload->>'inputTokens')::bigint + (e.payload->>'outputTokens')::bigint) as tokens

@@ -2,20 +2,8 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { normaliseQuery, normaliseUrl } from "./cache.js";
 
-/*
- * Property-based tests for the cache-key normalisers (Phase 10.1). Both
- * caches key on these, so their rules matter for every query, not just the
- * examples in cache.test.ts:
- *  - a normaliser must be IDEMPOTENT: normalising twice = normalising once
- *    (otherwise a stored, already-normal query would get another key);
- *  - it must remove the differences it promises to remove, and nothing else.
- */
-
-/*
- * Random Unicode rarely ends in "?" or contains "ﬁ": aim the generator at
- * where the rules act (case, spacing, trailing punctuation, NFKC look-alikes,
- * the letters whose lower case is special: İ, Σ, ß).
- */
+// normalisers must be idempotent and remove only the differences they promise to
+// random unicode rarely hits the rules: aim at case, spacing, trailing punctuation, NFKC, İ/Σ/ß
 const tricky = fc
   .array(
     fc.constantFrom(
@@ -119,7 +107,7 @@ describe("normaliseUrl (properties)", () => {
   it("ignores the case of the host, but keeps the query string", () => {
     fc.assert(
       fc.property(url, fc.webQueryParameters(), (u, query) => {
-        // No global URL in this package (see cache.ts): read the host by hand.
+        // no global URL in this package, so read the host by hand
         const host = /^[a-z]+:\/\/([^/?#]+)/.exec(u)![1]!;
         expect(normaliseUrl(u.replace(host, host.toUpperCase()))).toBe(normaliseUrl(u));
         if (query && !u.includes("?")) {

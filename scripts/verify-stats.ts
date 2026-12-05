@@ -1,19 +1,4 @@
-/**
- * Phase 9.4: `GET /stats` computes the right numbers.
- *
- *   pnpm verify:stats
- *
- * Read-only: no jobs, no LLM. Needs the gateway (API_URL, default
- * http://localhost:4000) and, for the page check, the web app (WEB_URL,
- * default http://localhost:3000). Exits 1 if anything is wrong. Run it while
- * no job is running: a job that changes between the API call and the check
- * (correctly) makes them disagree.
- *
- * The gateway aggregates IN SQL (FILTER, percentile_cont). This script loads
- * the raw rows and recomputes every number IN JAVASCRIPT, a second,
- * independent implementation, for each window the page offers (24 h, 7 d,
- * 30 d, all). Then: bad `days` values are 400s, and /stats renders.
- */
+// pnpm verify:stats  (recomputes GET /stats in JS from raw rows; run with no jobs in flight)
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import { StatsSchema } from "@repo/shared-types";
 import type { Stats } from "@repo/shared-types";
@@ -31,7 +16,7 @@ const check = (ok: boolean, label: string, detail = "") => {
   if (!ok) failures++;
 };
 
-/** Postgres's percentile_cont: linear interpolation between the closest ranks. */
+// same as Postgres percentile_cont
 function percentile(values: number[], p: number): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -41,7 +26,7 @@ function percentile(values: number[], p: number): number | null {
   return sorted[low]! + (sorted[high]! - sorted[low]!) * (position - low);
 }
 const ratio = (part: number, whole: number) => (whole > 0 ? part / whole : null);
-/** Timestamps reach JS as milliseconds (Postgres keeps µs): allow 2 ms. */
+// JS dates lose Postgres's microseconds, so allow 2 ms
 const close = (a: number | null, b: number | null, tolerance = 2) =>
   a === null || b === null ? a === b : Math.abs(a - b) <= tolerance;
 const show = (n: number | null) => (n === null ? "null" : String(Math.round(n * 1000) / 1000));
@@ -60,7 +45,7 @@ interface JobRow {
 }
 
 async function expected(days: number | null) {
-  // The window, measured on the database's clock like the gateway's.
+  // use the DB clock, like the gateway
   const since =
     days === null ? "true" : `j.created_at >= now() - make_interval(days => ${Number(days)})`;
   const { rows: jobs } = await client.query<JobRow>(`select * from jobs j where ${since}`);

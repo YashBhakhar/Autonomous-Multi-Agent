@@ -22,7 +22,7 @@ describe("parseEnv", () => {
   it("returns typed values and applies defaults", () => {
     const env = parseEnv(coreEnvSchema, valid);
     expect(env.DATABASE_URL).toBe(valid.DATABASE_URL);
-    expect(env.NODE_ENV).toBe("development"); // default
+    expect(env.NODE_ENV).toBe("development");
   });
 
   it("reports a missing variable by name", () => {
@@ -56,6 +56,6 @@ describe("parseEnv", () => {
   it("lets an app extend the core schema with its own fields", () => {
     const gatewaySchema = coreEnvSchema.extend({ PORT: z.coerce.number().int().default(3001) });
     const env = parseEnv(gatewaySchema, { ...valid, PORT: "4000" });
-    expect(env.PORT).toBe(4000); // coerced from string to number
+    expect(env.PORT).toBe(4000);
   });
 });

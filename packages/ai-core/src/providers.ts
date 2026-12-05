@@ -20,7 +20,6 @@ export class ProviderConfigError extends Error {
   }
 }
 
-/** Returns the key, or throws naming the variable (never its value). */
 function requireKey(value: string | undefined, name: string, provider: string): string {
   if (!value)
     throw new ProviderConfigError(`${name} is missing (needed for provider "${provider}")`);
@@ -28,46 +27,24 @@ function requireKey(value: string | undefined, name: string, provider: string): 
 }
 
 export interface ChatModelOptions {
-  /** Overrides LLM_PROVIDER, e.g. to fall back to another provider. */
   provider?: ChatProvider;
-  /** Overrides LLM_TEMPERATURE for this model. */
   temperature?: number;
-  /**
-   * How many times LangChain ITSELF retries a failed call, in-process and
-   * hidden, with its own back-off that ignores Retry-After. Default 0
-   * (LangChain's own default is 6): retrying is the QUEUE's job, where it is
-   * visible (Bull Board, Langfuse, the UI) and respects Retry-After
-   * (Phase 5.5, see classifyLlmError and the worker's backoff strategy).
-   * Scripts like the smoke test may pass 1 to ride out a blip.
-   */
+  // defaults to 0 (langchain's default is 6): retries belong to the queue, which
+  // honours Retry-After and shows each attempt
   maxRetries?: number;
-  /**
-   * Max OUTPUT tokens per call. Unset = whatever the provider defaults to.
-   * For reasoning models (gpt-oss) the hidden reasoning counts too: a 10.3
-   * eval judge call stopped at exactly 2,048 output tokens, mid-JSON, with
-   * no limit set by us. Set it when an answer can be long.
-   */
+  // reasoning tokens count toward this on gpt-oss; unset, the provider caps at ~2048
   maxTokens?: number;
-  /**
-   * Groq gpt-oss only: how much hidden reasoning before the answer. "low"
-   * is cheaper and faster, enough for simple checks (the eval judge).
-   */
+  // groq gpt-oss only
   reasoningEffort?: "low" | "medium" | "high";
 }
 
-/**
- * The ONLY place that knows which chat-model class to build. Callers get the
- * common LangChain interface (`invoke`, `stream`, `withStructuredOutput`) and
- * never import a provider package themselves.
- */
 export function getChatModel(
   options: ChatModelOptions = {},
   env: AiEnv = getAiEnv(),
 ): BaseChatModel {
   const provider = options.provider ?? env.LLM_PROVIDER;
   const temperature = options.temperature ?? env.LLM_TEMPERATURE;
-  const maxRetries = options.maxRetries ?? 0; // see ChatModelOptions.maxRetries
-  // Every LLM call is traced to Langfuse (a no-op until initTracing() is called with keys).
+  const maxRetries = options.maxRetries ?? 0;
   const callbacks = langfuseCallbacks();
 
   switch (provider) {
@@ -75,7 +52,7 @@ export function getChatModel(
       return new ChatGroq({
         apiKey: requireKey(env.GROQ_API_KEY, "GROQ_API_KEY", provider),
         model: env.GROQ_MODEL,
-        baseUrl: env.GROQ_BASE_URL, // undefined = Groq's real API
+        baseUrl: env.GROQ_BASE_URL,
         temperature,
         maxRetries,
         callbacks,
@@ -105,11 +82,9 @@ export function getChatModel(
 }
 
 export interface EmbeddingsOptions {
-  /** Overrides EMBEDDINGS_PROVIDER. */
   provider?: EmbeddingsProvider;
 }
 
-/** Embeddings model producing EMBEDDING_DIMENSIONS-long vectors, whichever provider is used. */
 export function getEmbeddings(
   options: EmbeddingsOptions = {},
   env: AiEnv = getAiEnv(),
@@ -134,7 +109,6 @@ export function getEmbeddings(
   }
 }
 
-/** Compile error if a new provider is added to the enum but not to a switch. */
 function assertNever(value: never): never {
   throw new ProviderConfigError(`Unknown provider: ${String(value)}`);
 }

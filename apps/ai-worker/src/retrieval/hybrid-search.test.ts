@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { searchHybrid } from "./hybrid-search.js";
 import { searchByKeyword } from "./keyword-search.js";
 
-// Bad input must fail BEFORE any API call or query: both of these throw if touched.
+// both throw if touched: bad input must fail before any api call or query
 const noEmbedder: Embedder = {
   model: "m",
   embedDocuments: () => Promise.reject(new Error("embedder called")),

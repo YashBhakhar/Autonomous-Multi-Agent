@@ -1,25 +1,7 @@
 import { InvalidEmbeddingError } from "./embeddings.js";
 import { StructuredOutputError } from "./structured.js";
 
-/*
- * WHICH LLM ERRORS ARE WORTH RETRYING? (Phase 5.5)
- *
- * Retryable: the SAME request may well succeed later.
- *   429 rate_limited   we sent too much, too fast. Wait (Retry-After says how long).
- *   5xx server_error   the provider is overloaded or broken right now.
- *   timeout            no answer within LLM_TIMEOUT_MS (or HTTP 408).
- *   network            connection refused/reset, DNS hiccup.
- *
- * NOT retryable: the same request will fail the same way every time, so a
- * retry only burns time, quota and money.
- *   400 bad_request    malformed request (bad parameter, prompt too long...).
- *   401/403 auth       wrong or revoked API key, no access.
- *   404 not_found      e.g. the model doesn't exist for this key.
- *   invalid_output     the answer failed our Zod schema even after the repair.
- *
- * unknown (anything else, e.g. a bug in our code) is treated as retryable:
- * BullMQ's attempt limit still bounds it, and a transient cause is possible.
- */
+// "unknown" is treated as retryable; BullMQ's attempt limit still bounds it
 export type LlmErrorKind =
   | "rate_limited"
   | "server_error"
@@ -34,11 +16,8 @@ export type LlmErrorKind =
 export interface LlmErrorInfo {
   kind: LlmErrorKind;
   retryable: boolean;
-  /** HTTP status, when the provider answered. */
   status?: number;
-  /** How long the PROVIDER asked us to wait (Retry-After), when it said. */
   retryAfterMs?: number;
-  /** Short, human-readable; the provider's own message when there is one. */
   message: string;
 }
 
@@ -53,17 +32,14 @@ const NETWORK_CODES = new Set([
   "UND_ERR_CONNECT_TIMEOUT",
 ]);
 
-/** Classifies an error thrown by a LangChain model call (Groq, Gemini, Ollama) or by the embedder. */
 export function classifyLlmError(err: unknown): LlmErrorInfo {
   const e = (err ?? {}) as Record<string, unknown>;
   const message = providerMessage(err);
 
-  // A malformed answer (wrong schema, wrong vector size) won't fix itself on a retry.
   if (err instanceof StructuredOutputError || err instanceof InvalidEmbeddingError) {
     return { kind: "invalid_output", retryable: false, message };
   }
-  // AbortSignal.timeout() → DOMException "TimeoutError". The Groq SDK's own
-  // timeout → APIConnectionTimeoutError.
+  // AbortSignal.timeout() throws a DOMException "TimeoutError"; the Groq SDK has its own class
   if (e.name === "TimeoutError" || e.constructor?.name === "APIConnectionTimeoutError") {
     return { kind: "timeout", retryable: true, message };
   }
@@ -103,12 +79,8 @@ export function classifyLlmError(err: unknown): LlmErrorInfo {
   return { kind: "unknown", retryable: true, message };
 }
 
-/**
- * Retry-After, from wherever the SDK put it:
- *  - Groq SDK: `retryAfterMs` on its RateLimitError (already parsed),
- *  - HTTP headers: `retry-after-ms`, or `retry-after` (seconds or an HTTP date),
- *  - Gemini: google.rpc.RetryInfo in `errorDetails`, e.g. retryDelay "77253s".
- */
+// groq sdk: retryAfterMs; plain http: retry-after(-ms) headers;
+// gemini: RetryInfo in errorDetails with retryDelay like "77253s"
 function retryAfterMsOf(e: Record<string, unknown>): number | undefined {
   if (typeof e.retryAfterMs === "number" && e.retryAfterMs >= 0) return e.retryAfterMs;
 
@@ -130,7 +102,7 @@ function retryAfterMsOf(e: Record<string, unknown>): number | undefined {
   return undefined;
 }
 
-/** HTTP Retry-After: delta-seconds ("7") or an HTTP date. Milliseconds, or undefined. */
+// value is delta-seconds or an HTTP date; returns ms
 export function parseRetryAfter(
   value: string | null | undefined,
   now = Date.now(),
@@ -142,7 +114,6 @@ export function parseRetryAfter(
   return Number.isNaN(date) ? undefined : Math.max(0, date - now);
 }
 
-/** The provider's own error message if the SDK kept the body, else the error message. */
 function providerMessage(err: unknown): string {
   const body = (err as { error?: { error?: { message?: unknown } } } | undefined)?.error;
   const inner = body?.error?.message;

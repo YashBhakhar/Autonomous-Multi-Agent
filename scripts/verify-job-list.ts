@@ -1,23 +1,4 @@
-/**
- * Phase 9.1: the job list API (`GET /jobs`) returns exactly what Postgres has.
- *
- *   pnpm verify:job-list
- *
- * Read-only: it creates no jobs and calls no LLM. Needs the gateway running
- * (API_URL, default http://localhost:4000). Exits 1 if anything is wrong.
- * Run it while no job is queued or running: a status that changes during the
- * walk would (correctly) make the API and the SQL snapshot disagree.
- *
- * Checks:
- *  - walking every page (small pages, so there are many) returns each job
- *    exactly once, in the same order as SQL: no duplicates, no gaps;
- *  - each status filter, and a text search, match the same WHERE in SQL;
- *  - `q=%` is a literal "%", not a LIKE wildcard;
- *  - bad input is a 400: an unknown status, a garbage cursor, a cursor with a
- *    millisecond timestamp;
- *  - WHY the cursor keeps microseconds: on 3 rows created in one millisecond
- *    (a temp table, rolled back), a millisecond cursor loses rows.
- */
+// pnpm verify:job-list  (run with no jobs in flight, or statuses change mid-walk)
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import { JobStatusSchema } from "@repo/shared-types";
 import pg from "pg";
@@ -38,7 +19,6 @@ interface Page {
   nextCursor: string | null;
 }
 
-/** Follows nextCursor until the last page. */
 async function walk(params: Record<string, string>, pageSize: number) {
   const ids: string[] = [];
   let cursor: string | null = null;
@@ -56,7 +36,6 @@ async function walk(params: Record<string, string>, pageSize: number) {
   return { ids, pages };
 }
 
-/** The same list, straight from SQL. */
 async function sqlIds(where: string, args: unknown[] = []) {
   const { rows } = await client.query<{ id: string }>(
     `select id from jobs where ${where} order by created_at desc, id desc`,
@@ -88,11 +67,9 @@ const status = async (path: string) => (await fetch(`${API}${path}`)).status;
 try {
   console.log(`API: ${API}\n`);
 
-  // 1. Paging: no duplicates, no gaps, same order as SQL.
   await compare("all jobs, pages of 3", {}, 3, "true");
   await compare("all jobs, pages of 7", {}, 7, "true");
 
-  // 2. Filters.
   for (const s of JobStatusSchema.options) {
     await compare(`status=${s}`, { status: s }, 4, "status = $1", [s]);
   }
@@ -101,14 +78,13 @@ try {
   );
   const word = rows[0]?.query.match(/[A-Za-z]{4,}/)?.[0];
   if (word) {
-    // Upper-cased on purpose: the search is case-insensitive.
+    // upper-cased on purpose, search is case-insensitive
     await compare(`q=${word.toUpperCase()}`, { q: word.toUpperCase() }, 3, "query ilike $1", [
       `%${word}%`,
     ]);
   }
   await compare("q=% is a literal percent sign", { q: "%" }, 5, "position('%' in query) > 0");
 
-  // 3. Bad input → 400, never a 500.
   const ms = Buffer.from(
     JSON.stringify(["2026-11-24T10:15:03.123Z", crypto.randomUUID()]),
   ).toString("base64url");
@@ -121,7 +97,7 @@ try {
     check(code === 400, `${label} → 400`, `got ${code}`);
   }
 
-  // 4. Why microseconds: 3 rows in ONE millisecond, pages of 1.
+  // 3 rows in the same millisecond: a millisecond cursor would skip some
   await client.query("begin");
   await client.query("create temp table t (created_at timestamptz, id int) on commit drop");
   await client.query(

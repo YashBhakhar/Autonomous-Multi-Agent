@@ -7,17 +7,8 @@ import type { Observable } from "rxjs";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * Phase 11.3: a request ABOUT a job (`/jobs/:id`, `/jobs/:id/stream`,
- * `/jobs/:id/sources`) gets that job's jobId and traceId on every line it
- * logs, its final request line included. Searching the logs for one job then
- * finds the gateway's lines next to the worker's, and traceId opens the
- * job's Langfuse trace. (POST /jobs has no id yet: JobsService assigns it
- * once the job exists.)
- *
- * An interceptor runs after routing, so `req.params` is filled in. Only a
- * well-formed UUID is assigned: the 400 for a bad id is the pipe's job.
- */
+// interceptor rather than middleware because req.params is only set after routing.
+// POST /jobs has no id yet; JobsService assigns the fields itself.
 @Injectable()
 export class JobLogInterceptor implements NestInterceptor {
   constructor(private readonly logger: PinoLogger) {}

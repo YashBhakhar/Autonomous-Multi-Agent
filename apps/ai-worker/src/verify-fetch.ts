@@ -1,12 +1,4 @@
-/**
- * Phase 6.1 check: the SSRF guard blocks internal targets, and a real article
- * is fetched and extracted cleanly. Exits non-zero on any failure.
- *
- *   pnpm verify:fetch                 # default article
- *   pnpm verify:fetch <article-url>   # your own
- *
- * Needs internet for the article. Touches no database, queue or LLM.
- */
+// pnpm verify:fetch [article-url]
 import { FetchSourceError, fetchSource } from "./ingest/index.js";
 import type { FetchSourceErrorCode } from "./ingest/index.js";
 
@@ -62,8 +54,7 @@ try {
   if (/<script|<\/?div|function\s*\(/i.test(doc.text)) fail("markup or script code in the text");
   if (!/^[0-9a-f]{64}$/.test(doc.contentHash)) fail("content_hash is not a sha256 hex digest");
 
-  // Same page, fetched again: same text → same hash. (Informational: a page
-  // with a live timestamp or rotating content legitimately changes.)
+  // informational only: pages with live timestamps legitimately change
   const again = await fetchSource(articleUrl);
   const stable = again.contentHash === doc.contentHash;
   console.log(

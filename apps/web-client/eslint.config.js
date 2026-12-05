@@ -4,13 +4,12 @@ import reactHooks from "eslint-plugin-react-hooks";
 import { defineConfig } from "eslint/config";
 import globals from "globals";
 
-// Not `eslint-config-next`: it also pulls in eslint-plugin-react/import/jsx-a11y,
-// which lag behind ESLint 10. These two plugins are the parts that matter here.
+// not eslint-config-next: its react/import/jsx-a11y plugins don't support ESLint 10 yet
 export default defineConfig([
   baseConfig,
   { ignores: ["next-env.d.ts"] },
-  nextPlugin.configs["core-web-vitals"], // Next rules: <Link> not <a>, next/image, ...
-  reactHooks.configs.flat.recommended, // rules of hooks + effect dependency checks
+  nextPlugin.configs["core-web-vitals"],
+  reactHooks.configs.flat.recommended,
   {
     files: ["src/**/*.tsx"],
     languageOptions: { globals: { ...globals.browser } },

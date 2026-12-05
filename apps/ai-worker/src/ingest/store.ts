@@ -8,28 +8,6 @@ import type { ChunkOptions, TextChunk } from "./chunk.js";
 import { FetchSourceError } from "./errors.js";
 import type { ExtractedDocument } from "./extract.js";
 
-/**
- * Phase 6.3: stores a fetched document as a `sources` row + embedded `chunks`.
- *
- *   doc ──► same content_hash already stored? ──yes──► "already_ingested" (no API call)
- *            │ no
- *            ▼
- *         chunk ──► embed (Gemini, outside any transaction) ──► BEGIN
- *                                                                insert source (ON CONFLICT DO NOTHING)
- *                                                                insert all chunks
- *                                                               COMMIT
- *
- * - The hash check BEFORE embedding saves quota and time; it is an
- *   optimisation, not the guarantee. Two jobs ingesting the same page at the
- *   same moment both pass it. The UNIQUE index on content_hash is the
- *   guarantee: the second insert does nothing and that job reports
- *   "already_ingested" (its embeddings are wasted, but nothing is duplicated).
- * - Source + chunks commit together or not at all. A source without chunks
- *   would make the hash check skip a page that was never embedded, forever.
- * - The slow network call (embedding) happens BEFORE the transaction: an
- *   open transaction holds a pooled connection, and locks, for its whole duration.
- */
-
 export interface IngestResult {
   sourceId: string;
   status: "created" | "already_ingested";
@@ -38,7 +16,6 @@ export interface IngestResult {
 
 export interface IngestOptions {
   chunk?: ChunkOptions;
-  /** Keep References / See also / External links... (dropped by default, see boilerplate.ts). */
   keepBoilerplate?: boolean;
 }
 
@@ -48,19 +25,21 @@ export async function ingestDocument(
   doc: ExtractedDocument,
   options: IngestOptions = {},
 ): Promise<IngestResult> {
+  // saves an embedding call; the unique index on content_hash is the real dedupe guarantee
   const existing = await findSource(db, doc.contentHash);
   if (existing) return existing;
 
   const all = chunkText(doc.text, options.chunk);
   const pieces = options.keepBoilerplate ? all : withoutBoilerplate(all);
   if (pieces.length === 0) {
-    // Only headings (or only reference lists), no body text: nothing worth searching.
     throw new FetchSourceError("no_content", `${doc.url} has no text to index`, false);
   }
   const vectors = await embedder.embedDocuments(
     pieces.map((c) => ({ text: c.content, title: embeddingTitle(doc.title, c) })),
   );
 
+  // embed before opening the transaction so it doesn't hold a connection during the api call.
+  // source and chunks commit together, or the hash check would skip an unembedded page forever.
   return db.transaction(async (tx) => {
     const [source] = await tx
       .insert(sources)
@@ -68,25 +47,18 @@ export async function ingestDocument(
       .onConflictDoNothing({ target: sources.contentHash })
       .returning({ id: sources.id });
     if (!source) {
-      // Lost the race described above: another job committed this content first.
+      // another job committed the same content first
       const winner = await findSource(tx, doc.contentHash);
       if (!winner) throw new Error(`source ${doc.contentHash} conflicted but can't be found`);
       return winner;
     }
-    // One multi-row INSERT. (Postgres caps a statement at 65,535 parameters,
-    // 7 per row here ≈ 9,000 chunks: far beyond one web page.)
+    // single insert is fine: 65,535 param limit / 7 per row is ~9k chunks
     await tx.insert(chunks).values(toChunkRows(source.id, pieces, vectors, embedder.model));
     return { sourceId: source.id, status: "created", chunkCount: pieces.length };
   });
 }
 
-/**
- * "Contextual chunk header": what the chunk is part of, e.g.
- * "Retrieval-augmented generation > Techniques > Chunking". A chunk saying
- * "This reduces hallucinations" doesn't say WHAT does; the title does.
- * It goes to Gemini's `title` field, so the STORED content stays exactly the
- * page text (keyword search and citations are unaffected).
- */
+// sent as gemini's title field so the stored content stays the raw page text
 export function embeddingTitle(docTitle: string | null, chunk: TextChunk): string | undefined {
   const parts = [docTitle, ...chunk.headingPath].filter((p): p is string => Boolean(p?.trim()));
   return parts.length > 0 ? parts.join(" > ") : undefined;

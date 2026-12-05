@@ -6,15 +6,8 @@ import { RedisSubscriber } from "./redis-subscriber.js";
 
 export { REDIS } from "./redis.tokens.js";
 
-/**
- * Owns this process's main Redis connection (queue producer now, exact cache
- * in Phase 8).
- *
- * Why we create the client ourselves instead of giving BullMQ a URL: in a
- * native-ESM app, BullMQ 6 can't load ioredis from plain options, so it must
- * be given a client instance. BullMQ then treats that client as caller-owned
- * and never closes it, so this module closes it on shutdown.
- */
+// bullmq 6 under native ESM needs a client instance, not options, and never closes a
+// client it was given, so this module owns and closes it.
 @Global()
 @Module({})
 export class RedisModule implements OnApplicationShutdown {
@@ -30,8 +23,6 @@ export class RedisModule implements OnApplicationShutdown {
           provide: REDIS,
           useFactory: async (): Promise<Redis> => {
             const redis = new Redis(redisUrl, { connectionName: "api-gateway" });
-            // Fail fast at startup if WSL Redis isn't running, same idea as the
-            // Postgres ping in DatabaseModule.
             await redis.ping();
             return redis;
           },
@@ -43,7 +34,7 @@ export class RedisModule implements OnApplicationShutdown {
   }
 
   async onApplicationShutdown(signal?: string): Promise<void> {
-    await this.redis.quit(); // QUIT lets pending commands finish first
+    await this.redis.quit();
     this.logger.log(`Redis connection closed (${signal ?? "shutdown"})`);
   }
 }

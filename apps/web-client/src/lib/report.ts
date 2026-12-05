@@ -1,28 +1,14 @@
 import type { Citation, Report } from "@repo/shared-types";
 
-/*
- * Phase 9.3: pure helpers for the report view (report-view.tsx), kept out of
- * the components so they're unit-tested.
- */
-
-/** The three lists of points in a report, in the order the page shows them. */
 export const FINDING_LISTS = ["keyFindings", "opportunities", "risks"] as const;
 export type FindingList = (typeof FINDING_LISTS)[number];
 
 export interface NumberedSource {
-  /** What the reader sees: [1], [2]… */
   n: number;
   citation: Citation;
 }
 
-/**
- * Numbers the sources in order of FIRST USE, the way a paper does: the first
- * point's source is [1], a new source in the next point is [2], and a source
- * used again keeps its number. (`report.citations` is in the worker's order,
- * which would make the markers jump around: [3] [1] [4].)
- *
- * Citations that no point uses (none today, but the schema allows it) come last.
- */
+// numbered in order of first use, not the worker's order; uncited sources go last
 export function numberSources(report: Report): {
   sources: NumberedSource[];
   numberOf: (chunkId: number) => number | undefined;
@@ -48,10 +34,8 @@ export function numberSources(report: Report): {
   };
 }
 
-/** The HTML id of a point, so links can jump to it ("keyFindings-2"). */
 export const findingAnchor = (list: FindingList, index: number) => `${list}-${index + 1}`;
 
-/** The HTML id of a numbered source ("source-3"). */
 export const sourceAnchor = (n: number) => `source-${n}`;
 
 const LIST_LABELS: Record<FindingList, { one: string; all: string }> = {
@@ -60,12 +44,7 @@ const LIST_LABELS: Record<FindingList, { one: string; all: string }> = {
   risks: { one: "Risk", all: "Risks" },
 };
 
-/**
- * The Critic's `where` ("keyFindings[1]", "summary", "risks") in words, plus
- * the anchor to jump to. `where` is written by an LLM, so read it leniently
- * and fall back to the raw text: "keyFindings[1].text" still finds the point,
- * an index past the end of the list links to nothing.
- */
+// `where` comes from the LLM ("keyFindings[1].text"), so parse leniently and fall back to the raw text
 export function describeLocation(
   where: string,
   report: Report,
@@ -82,16 +61,7 @@ export function describeLocation(
   return { label: `${LIST_LABELS[list].one} ${index + 1}`, anchor: findingAnchor(list, index) };
 }
 
-/**
- * A link that opens the page AND scrolls to the passage, highlighted: a
- * "text fragment" (`#:~:text=first%20words`), supported by Chrome, Edge,
- * Safari and Firefox. A browser without it, or a page that changed since we
- * read it, simply opens the page at the top: nothing breaks.
- *
- * We match the passage's first few words, stopping before anything in
- * brackets: Wikipedia's "[8]" and "[citation needed]" are rendered as
- * superscripts, which can break the match.
- */
+// text fragment link (#:~:text=). Stops at brackets: Wikipedia's [8] superscripts break the match.
 export function passageUrl(url: string, passage: string, maxWords = 8): string {
   const firstLine = passage.trim().split("\n")[0] ?? "";
   const words: string[] = [];
@@ -99,9 +69,8 @@ export function passageUrl(url: string, passage: string, maxWords = 8): string {
     if (!word || /[[\]]/.test(word) || words.length === maxWords) break;
     words.push(word);
   }
-  if (words.length < 3) return url; // too short to be a reliable match
-  // `-`, `,` and `&` have a meaning inside a text fragment: escape them too.
+  if (words.length < 3) return url; // too short to match reliably
+  // "-" is a text fragment delimiter and encodeURIComponent leaves it alone
   const text = encodeURIComponent(words.join(" ")).replace(/-/g, "%2D");
-  // The directive comes after the page's own #fragment if it has one.
   return `${url}${url.includes("#") ? "" : "#"}:~:text=${text}`;
 }

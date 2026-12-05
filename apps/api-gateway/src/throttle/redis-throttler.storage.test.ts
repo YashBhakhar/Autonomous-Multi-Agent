@@ -2,8 +2,7 @@ import type { Redis } from "ioredis";
 import { describe, expect, it, vi } from "vitest";
 import { RedisThrottlerStorage } from "./redis-throttler.storage.js";
 
-// The Lua script itself runs in Redis (verified against the real thing). These
-// tests cover the TypeScript around it: key names, arguments, ms → s.
+// the lua script isn't exercised here, only the wrapper around it
 function storageReturning(reply: [number, number, number, number]) {
   const evalMock = vi.fn().mockResolvedValue(reply);
   const storage = new RedisThrottlerStorage({ eval: evalMock } as unknown as Redis);

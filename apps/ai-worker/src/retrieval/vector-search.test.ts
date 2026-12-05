@@ -3,7 +3,7 @@ import type { Database } from "@repo/db";
 import { describe, expect, it } from "vitest";
 import { searchByEmbedding, searchByVector } from "./vector-search.js";
 
-// The checks below must fail BEFORE any API call or query: both of these throw if touched.
+// both throw if touched: bad input must fail before any api call or query
 const noEmbedder: Embedder = {
   model: "m",
   embedDocuments: () => Promise.reject(new Error("embedder called")),

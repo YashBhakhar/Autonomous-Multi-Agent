@@ -1,29 +1,12 @@
 import { AGENT_STEPS, MAX_DRAFTS } from "@repo/shared-types";
 import type { Step, Timeline } from "./timeline";
 
-/**
- * Phase 9.2: one row of the vertical timeline. Either a step that has
- * started (from the events), or one that is still to come.
- */
 export type TimelineRow =
   { kind: "step"; step: Step } | { kind: "pending"; name: string; iteration: number };
 
 const isAgentStep = (name: string) => (AGENT_STEPS as readonly string[]).includes(name);
 
-/**
- * The rows to show: the steps the events reported, followed by the steps
- * still EXPECTED, so a reader sees the whole plan from the first second
- * ("Researcher → Analyst → Critic"), not just what has happened so far.
- *
- * The expected path is the graph's (apps/ai-worker/src/graph):
- *   researcher → analyst #1 → critic #1 → (critic #k failed the draft and
- *   k < MAX_DRAFTS) → analyst #k+1 → critic #k+1 → …
- * We only project what is CERTAIN: a revision appears once the Critic's
- * feedback says the draft failed, never before (most drafts pass).
- *
- * No projection when there is nothing to come: the job ended, was answered
- * from the cache, or ran the old fake steps (Phase 3) whose names aren't agents.
- */
+// appends the steps still expected; a revision only shows once a critic has failed the draft
 export function timelineRows(timeline: Timeline, maxDrafts = MAX_DRAFTS): TimelineRow[] {
   const started: TimelineRow[] = timeline.steps.map((step) => ({ kind: "step", step }));
   if (timeline.outcome || timeline.cached) return started;
@@ -32,7 +15,6 @@ export function timelineRows(timeline: Timeline, maxDrafts = MAX_DRAFTS): Timeli
   const has = (name: string, iteration: number) =>
     timeline.steps.some((step) => step.name === name && step.iteration === iteration);
 
-  // The certain path, in order.
   const expected: { name: string; iteration: number }[] = [
     { name: "researcher", iteration: 1 },
     { name: "analyst", iteration: 1 },
@@ -40,8 +22,6 @@ export function timelineRows(timeline: Timeline, maxDrafts = MAX_DRAFTS): Timeli
   ];
   for (let draft = 1; draft < maxDrafts; draft++) {
     const critic = timeline.steps.find((s) => s.name === "critic" && s.iteration === draft);
-    // Not reviewed yet, or the review passed (or its feedback hasn't arrived):
-    // nothing more is certain.
     if (!critic?.critique || critic.critique.pass) break;
     expected.push(
       { name: "analyst", iteration: draft + 1 },
@@ -55,7 +35,6 @@ export function timelineRows(timeline: Timeline, maxDrafts = MAX_DRAFTS): Timeli
   return [...started, ...pending];
 }
 
-/** What each agent does, in words a non-technical reader understands. */
 export function describeStep(name: string, iteration: number): { title: string; detail?: string } {
   switch (name) {
     case "researcher":
@@ -76,7 +55,7 @@ export function describeStep(name: string, iteration: number): { title: string; 
         detail: "Checks that every claim is backed by the facts and cited.",
       };
     default:
-      // The fake steps of Phase 3 (older jobs).
+      // placeholder step names from older jobs
       return { title: name.charAt(0).toUpperCase() + name.slice(1) };
   }
 }

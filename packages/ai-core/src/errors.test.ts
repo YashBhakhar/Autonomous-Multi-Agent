@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { classifyLlmError, parseRetryAfter } from "./errors.js";
 import { StructuredOutputError } from "./structured.js";
 
-/** An error shaped like the Groq SDK's APIError subclasses (see the 5.5 probe). */
 function apiError(status: number, headers: Record<string, string> = {}, extra = {}) {
   return Object.assign(new Error(`${status} {"error":{"message":"provider says no"}}`), {
     status,
@@ -18,7 +17,7 @@ describe("classifyLlmError", () => {
     const info = classifyLlmError(apiError(429, { "retry-after": "7" }, { retryAfterMs: 7000 }));
     expect(info).toMatchObject({ kind: "rate_limited", retryable: true, status: 429 });
     expect(info.retryAfterMs).toBe(7000);
-    expect(info.message).toBe("provider says no"); // the provider's message, not the raw JSON
+    expect(info.message).toBe("provider says no");
   });
 
   it("429: reads the Retry-After header when the SDK didn't parse it", () => {

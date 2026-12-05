@@ -1,7 +1,3 @@
-/**
- * Pre-flight check: are Redis, Postgres and pgvector reachable from Windows?
- * Run with `pnpm check:services`. Exits with code 1 if any check fails.
- */
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import { Redis } from "ioredis";
 import pg from "pg";
@@ -12,8 +8,7 @@ const START_HINT =
 
 type CheckResult = { name: string; ok: boolean; detail: string; hint?: string };
 
-// Node reports "connection refused" as an AggregateError with an EMPTY message
-// (it tried both ::1 and 127.0.0.1). Dig out something readable.
+// connection refused comes back as an AggregateError with an empty message (tried ::1 and 127.0.0.1)
 function describeError(err: unknown): string {
   if (err instanceof AggregateError && err.errors.length > 0) {
     return describeError(err.errors[0]);
@@ -27,13 +22,13 @@ function describeError(err: unknown): string {
 
 async function checkRedis(url: string): Promise<CheckResult> {
   const redis = new Redis(url, {
-    lazyConnect: true, // connect only when we call connect()
+    lazyConnect: true,
     connectTimeout: TIMEOUT_MS,
-    retryStrategy: () => null, // fail once, don't keep reconnecting
+    retryStrategy: () => null,
     maxRetriesPerRequest: 0,
-    enableOfflineQueue: false, // don't buffer commands while disconnected
+    enableOfflineQueue: false,
   });
-  redis.on("error", () => {}); // errors are reported through the rejected promises below
+  redis.on("error", () => {}); // surfaced via the rejected promises instead
 
   try {
     await redis.connect();
@@ -48,7 +43,6 @@ async function checkRedis(url: string): Promise<CheckResult> {
   }
 }
 
-// The right hint depends on WHY the connection failed.
 function postgresHint(err: unknown, url: string): string {
   const text = describeError(err);
   if (new URL(url).port === "5432") {
@@ -57,7 +51,7 @@ function postgresHint(err: unknown, url: string): string {
   if (text.includes("28P01")) return "Wrong user or password in DATABASE_URL.";
   if (text.includes("3D000"))
     return "Database does not exist. Create it: CREATE DATABASE research_engine;";
-  return START_HINT; // refused / timed out: the service is most likely not running
+  return START_HINT;
 }
 
 async function checkPostgres(url: string): Promise<CheckResult[]> {
@@ -73,7 +67,6 @@ async function checkPostgres(url: string): Promise<CheckResult[]> {
   }
 
   try {
-    // Equivalent to `SELECT 1` (proves queries work) but also tells us WHERE we landed.
     const server = await client.query<{ db: string; port: string; version: string }>(
       `SELECT current_database() AS db,
               current_setting('port') AS port,
@@ -111,12 +104,10 @@ async function checkPostgres(url: string): Promise<CheckResult[]> {
 }
 
 async function main(): Promise<void> {
-  // Validates ALL variables up front; exits with a readable list if any are wrong.
   const env = loadEnv(coreEnvSchema);
 
   console.log("Checking local services...\n");
 
-  // Independent checks: run them in parallel.
   const [redis, postgres] = await Promise.all([
     checkRedis(env.REDIS_URL),
     checkPostgres(env.DATABASE_URL),

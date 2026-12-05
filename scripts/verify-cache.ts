@@ -1,24 +1,4 @@
-/**
- * Phase 8 "Done when": a repeated (8.1) or paraphrased (8.2) question returns
- * immediately, with 0 tokens.
- *
- *   pnpm verify:cache <jobId of the cache-hit submission>
- *
- * The job id is REQUIRED (copy it from the job page URL): a "latest job"
- * fallback would silently check an old job when a submit failed.
- * Reads Postgres and Redis only. Exits 1 if anything is wrong.
- *
- * Checks, for both kinds:
- *  - the job is completed, spent 0 tokens, ran no step, and finished at once;
- *  - its events are exactly cache_hit → completed;
- *  - the source job (cache_hit.sourceJobId) completed with tokens, and its
- *    report is the one this job returned.
- * Exact (8.1): same cache_key; Redis maps it to the source job, with a TTL.
- * Semantic (8.2): similarity ≥ threshold, no guard blocks it (numbers,
- * names), the source's query_cache row is active, and the hit itself wasn't
- * indexed.
- * 8.3: the job row's lookup record (cache_status, the candidate, tokens_saved).
- */
+// pnpm verify:cache <jobId of the cache-hit submission>
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import {
   SEMANTIC_CACHE_DEFAULT_THRESHOLD,
@@ -98,7 +78,6 @@ try {
   const hit = events.find((e) => e.type === "cache_hit");
 
   if (!hit) {
-    // The FIRST submission, probably: say what happened to its cache entry.
     const entry = job.cache_key ? await redis.get(exactCacheRedisKey(job.cache_key)) : null;
     console.error(
       `This job was NOT served from the cache: it ran normally (${job.tokens} tokens).\n` +
@@ -117,7 +96,7 @@ try {
   const types = events.map((e) => e.type).join(" → ");
   check(types === "cache_hit → completed", `events are cache_hit → completed (got ${types})`);
   const tookMs = job.finished_at ? job.finished_at.getTime() - job.created_at.getTime() : NaN;
-  // Both set from Postgres's clock in ONE transaction: 0 ms = no queue, no worker.
+  // both timestamps come from one transaction, so a hit should be ~0 ms
   check(tookMs >= 0 && tookMs < 1_000, `finished immediately (${tookMs} ms after it was created)`);
 
   const kind = String(hit.payload.kind);
@@ -137,7 +116,6 @@ try {
     check(isDeepStrictEqual(source.result, job.result), "its report is the one this job returned");
   }
 
-  // 8.3: the lookup record on the job row (what `pnpm cache:report` reads).
   console.log("\nThe lookup record on this job (8.3):");
   check(
     job.cache_status === `${kind}_hit`,
@@ -155,7 +133,7 @@ try {
       const key = exactCacheRedisKey(job.cache_key);
       const [value, ttl] = await Promise.all([redis.get(key), redis.ttl(key)]);
       check(value === sourceJobId, `${key.slice(0, 24)}… → ${value ?? "(missing)"}`);
-      // -1 = no expiry (a bug: entries must always expire), -2 = key gone.
+      // -1 = no expiry, -2 = key missing
       check(ttl > 0, `has a TTL: ${ttl > 0 ? `${(ttl / 3600).toFixed(1)} h left` : ttl}`);
     } else {
       check(false, "the job has a cache_key");
@@ -189,7 +167,6 @@ try {
       left !== null && left > 0,
       `that row is active: ${left !== null && left > 0 ? `${left.toFixed(1)} h left` : "pending or expired"}`,
     );
-    // A hit is a copy: indexing it would only add a duplicate of its source.
     check(!rows.some((r) => r.job_id === jobId), "this job (a copy) was not indexed itself");
   }
 } finally {

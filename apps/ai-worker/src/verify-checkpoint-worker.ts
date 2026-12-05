@@ -1,12 +1,4 @@
-/**
- * Phase 7.6: the worker that `verify-checkpoint.ts` starts, and KILLS, as a
- * child process. It is main.ts on a SCRATCH queue (argv[2]): the real agents,
- * processor, Postgres checkpointer, retry and rate-limit settings, so the
- * user's own worker never sees the test job. No Langfuse (a hard kill loses
- * unsent spans anyway).
- *
- * Not meant to be run by hand.
- */
+// child process for verify-checkpoint.ts: main.ts on a scratch queue, not run by hand
 import { createEmbedder, getChatModel } from "@repo/ai-core";
 import { loadEnv } from "@repo/config/env";
 import { createDb } from "@repo/db";
@@ -61,10 +53,6 @@ const worker: Worker<ResearchJobData, void, typeof RESEARCH_JOB> = new Worker(
   }),
   {
     connection: redis,
-    // BullMQ's defaults, as in main.ts: a job's lock lasts 30 s (renewed
-    // every 15 s while its worker is alive), and the stalled-job check runs
-    // every 30 s. So after a kill, the next worker takes the job back within
-    // about 30–90 s.
     maxStartedAttempts: MAX_STARTED_ATTEMPTS,
     settings: { backoffStrategy: providerAwareBackoff() },
   },
@@ -75,7 +63,7 @@ worker.on("failed", (_job, err) => console.log(`attempt failed: ${err.message}`)
 worker.on("error", (err) => console.error("worker error:", err.message));
 console.log(`ready (pid ${process.pid})`);
 
-// The parent ends worker 2 politely (a message on stdin), worker 1 with a kill.
+// any stdin input means shut down cleanly
 process.stdin.on("data", () => {
   void (async () => {
     await worker.close();

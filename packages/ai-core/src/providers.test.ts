@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 import { EMBEDDING_DIMENSIONS, getAiEnv } from "./env.js";
 import { ProviderConfigError, getChatModel, getEmbeddings } from "./providers.js";
 
-// Fake keys: constructing a model makes no network call, so these never leave the process.
 const env = getAiEnv({ GROQ_API_KEY: "gsk_FAKE_SECRET", GOOGLE_API_KEY: "AIza_FAKE_SECRET" });
 
 describe("getAiEnv", () => {

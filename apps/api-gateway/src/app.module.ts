@@ -12,19 +12,13 @@ import { RedisModule } from "./redis/redis.module.js";
 import { StatsModule } from "./stats/stats.module.js";
 import { ThrottleModule } from "./throttle/throttle.module.js";
 
-/**
- * The root module: the top of the module tree that NestFactory starts from.
- *
- * `forRoot(env)` makes it a DYNAMIC module: its configuration is built at
- * runtime from the validated env, instead of being fixed in the decorator.
- */
 @Module({})
 export class AppModule {
   static forRoot(env: GatewayEnv): DynamicModule {
     return {
       module: AppModule,
       imports: [
-        // First, so every other module logs through it (11.3).
+        // keep first so every other module logs through pino
         loggingModule(env),
         DatabaseModule.forRoot(env.DATABASE_URL),
         RedisModule.forRoot(env.REDIS_URL),
@@ -35,11 +29,7 @@ export class AppModule {
         AdminModule.forRoot(env),
       ],
       providers: [
-        // A GLOBAL pipe, registered through DI. It runs on every route
-        // parameter that declares a `schema` (e.g. `@Body({ schema })`), and
-        // passes all other parameters through untouched.
-        // Zod 4 schemas implement the Standard Schema spec, so this built-in
-        // pipe validates them directly, with no custom Zod pipe needed.
+        // validates params that declare a `schema`; zod 4 implements standard schema
         { provide: APP_PIPE, useValue: new StandardSchemaValidationPipe() },
       ],
     };

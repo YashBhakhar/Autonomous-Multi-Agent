@@ -31,7 +31,6 @@ const notes = (...ids: number[]) => ({
   gaps: [],
 });
 
-/** Every query finds chunks 11 and 12, so 11 and 12 are what the model sees. */
 function fakeTools(found: ChunkHit[] = [hit(11), hit(12)]) {
   return {
     ingest: vi.fn<ResearchTools["ingest"]>(async () => ({ sourceId: SOURCE })),

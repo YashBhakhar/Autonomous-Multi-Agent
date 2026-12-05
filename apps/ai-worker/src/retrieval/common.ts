@@ -1,7 +1,6 @@
 import { chunks, sources } from "@repo/db";
 import { inArray } from "drizzle-orm";
 
-/** What every search returns per chunk: enough to quote and cite it. */
 export interface ChunkHit {
   chunkId: number;
   sourceId: string;
@@ -13,7 +12,6 @@ export interface ChunkHit {
   title: string | null;
 }
 
-/** The SELECT list for a ChunkHit (chunks JOIN sources). */
 export const hitColumns = {
   chunkId: chunks.id,
   sourceId: chunks.sourceId,
@@ -26,9 +24,7 @@ export const hitColumns = {
 };
 
 export interface SearchOptions {
-  /** How many hits to return. */
   k?: number;
-  /** Only search these sources (e.g. the ones a job ingested). Default: all. */
   sourceIds?: string[];
 }
 
@@ -45,7 +41,6 @@ export function checkQuery(query: string): void {
   if (!query.trim()) throw new RangeError("query must not be empty");
 }
 
-/** WHERE source_id IN (...), or no condition when every source is searched. */
 export function sourceFilter(sourceIds: string[] | undefined) {
   return sourceIds ? inArray(chunks.sourceId, sourceIds) : undefined;
 }

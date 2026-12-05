@@ -1,23 +1,4 @@
-/**
- * Phase 7.4 "Done when": a deliberately weak draft gets revised at least
- * once, and you can see it in Langfuse.
- *
- *   pnpm verify:critic <jobId>
- *
- * Submit the job with `[demo:weak-draft]` in the query: the Analyst's first
- * draft is then built weak on purpose (one claim no note supports, no risks).
- * The job id is REQUIRED (copy it from the job page URL).
- *
- * Checks, in Postgres (what the worker stored):
- *  - analyst and critic passes are numbered 1..n, n ≤ 3 (the cap held);
- *  - the loop revised: n ≥ 2, and critic #1 rejected draft 1 with feedback;
- *  - every critic pass after the first one reviewed a NEW draft;
- *  - the verdict matches the last critique, and jobs.result is the chosen draft.
- * And in Langfuse (what the trace shows):
- *  - one span per pass ("analyst #1", "critic #1", "analyst #2"...);
- *  - LLM calls (generations) nested under "analyst #2" and "critic #1".
- * Exits 1 if anything is wrong.
- */
+// pnpm verify:critic <jobId>  (submit the query with [demo:weak-draft] to force a revision)
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import { CritiqueSchema, ReportSchema } from "@repo/shared-types";
 import type { Critique } from "@repo/shared-types";
@@ -26,7 +7,7 @@ import pg from "pg";
 import { z } from "zod";
 import { findJob, traceUrl, waitForObservations } from "./lib/langfuse.js";
 
-const MAX_DRAFTS = 3; // = MAX_DRAFTS in apps/ai-worker/src/agents/critic.ts
+const MAX_DRAFTS = 3; // keep in sync with apps/ai-worker/src/agents/critic.ts
 
 const env = loadEnv(coreEnvSchema);
 const job = await findJob(
@@ -44,7 +25,6 @@ const check = (ok: boolean, msg: string) => {
   console.log(`  ${ok ? "PASS" : "FAIL"} ${msg}`);
 };
 
-// --- Postgres -----------------------------------------------------------------
 const client = new pg.Client({ connectionString: env.DATABASE_URL });
 await client.connect();
 const { rows: jobRows } = await client.query<{ query: string; result: unknown }>(
@@ -142,7 +122,6 @@ check(
   `jobs.result is draft ${review?.chosenDraft} (plus the review)`,
 );
 
-// --- Langfuse -------------------------------------------------------------------
 const expected = analysts.flatMap((a) => [`analyst #${a.iteration}`, `critic #${a.iteration}`]);
 const obs = await waitForObservations(job, (o) =>
   expected.every((name) => o.some((x) => x.name === name)),

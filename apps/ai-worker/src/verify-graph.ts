@@ -1,13 +1,4 @@
-/**
- * Phase 7.1 check: runs the toy LangGraph graph and shows each step.
- *
- *   pnpm verify:graph        # N = 3
- *   pnpm verify:graph 5      # your own N (1–23 fits the default limit)
- *
- * Checks that the graph loops exactly N times and stops, and that a recursion
- * limit one step too small is enforced. Exits non-zero on any failure.
- * No database, queue, network or LLM.
- */
+// pnpm verify:graph [n], default 3; n up to 23 fits the default recursion limit
 import { GraphRecursionError } from "@langchain/langgraph";
 import { buildToyGraph, runToyGraph, stepsNeeded } from "./graph/toy-graph.js";
 

@@ -9,11 +9,6 @@ const initialState: SubmitJobState = { values: { query: "", url: "", bypassCache
 const inputClass =
   "w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-zinc-500 focus:ring-2 focus:ring-zinc-200 dark:border-zinc-700 dark:bg-zinc-900 dark:focus:ring-zinc-800";
 
-/**
- * A CLIENT component ("use client") because it needs browser-side state:
- * `useActionState` holds the action's last result (errors) and `pending`.
- * The form still works as a plain HTML form before the JavaScript loads.
- */
 export function NewJobForm() {
   const [state, formAction, pending] = useActionState(submitJob, initialState);
 
@@ -23,8 +18,7 @@ export function NewJobForm() {
         <label htmlFor="query" className="text-sm font-medium">
           Research question
         </label>
-        {/* `key` re-creates the input when the action returns, so defaultValue
-            (what the user typed) is shown again after React resets the form. */}
+        {/* key remounts the field so defaultValue survives React's form reset */}
         <textarea
           key={`q-${state.values.query}`}
           id="query"
@@ -61,8 +55,7 @@ export function NewJobForm() {
         )}
       </div>
 
-      {/* Phase 8.3: a plain checkbox posts "on" when ticked and NOTHING when
-          not, so the server action reads it as `formData.has("bypassCache")`. */}
+      {/* unchecked boxes aren't posted, so the action checks formData.has() */}
       <label className="flex items-start gap-2 text-sm">
         <input
           key={`b-${state.values.bypassCache}`}

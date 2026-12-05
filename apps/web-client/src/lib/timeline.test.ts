@@ -172,7 +172,7 @@ describe("applyEvent", () => {
     expect(timeline.outcome).toEqual({ type: "completed" });
     expect(timeline.steps).toEqual([]);
     expect(timeline.tokens).toEqual({ input: 0, output: 0 });
-    expect(fold(events).cached).toBeNull(); // an ordinary run
+    expect(fold(events).cached).toBeNull();
   });
 
   it("keeps a semantic hit's similarity and matched question (8.2)", () => {
@@ -224,7 +224,7 @@ describe("applyEvent", () => {
       const timeline = [usage(4, 300, 400), usage(5, 350, 120)].reduce(applyEvent, fold(events));
       expect(timeline.tokens).toEqual({ input: 650, output: 520 });
       expect(timeline.steps[0]?.tokens).toEqual({ input: 650, output: 520 });
-      expect(timeline.steps[1]?.tokens).toBeUndefined(); // analyst made no LLM call
+      expect(timeline.steps[1]?.tokens).toBeUndefined();
     });
 
     it("doesn't double count a duplicate delivery of the same event", () => {

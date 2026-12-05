@@ -1,5 +1,3 @@
-// Public API of @repo/shared-types. Note the ".js" extensions: with NodeNext,
-// relative imports must name the file that exists at runtime (the compiled .js).
 export * from "./job.js";
 export * from "./events.js";
 export * from "./report.js";

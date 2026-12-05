@@ -18,18 +18,8 @@ const STATUS_TABS: { label: string; status?: JobStatus }[] = [
   { label: "Failed", status: "failed" },
 ];
 
-/** What went wrong loading the list, if anything. */
 type Loaded = { page: JobListPage } | { problem: "bad-cursor" | "unreachable" };
 
-/**
- * /jobs (Phase 9.1): every job, newest first, filterable by status and by
- * text in the question, 20 per page.
- *
- * A Server Component, and the URL is its only state: `?status=failed&q=rag`.
- * Filtering is navigation (a link or a GET form), so there is no client
- * state to keep in sync, and every view can be bookmarked or shared.
- * Reading `searchParams` makes the page render on every request.
- */
 export default async function JobsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const filters = parseJobFilters(await searchParams);
 
@@ -63,8 +53,6 @@ export default async function JobsPage({ searchParams }: { searchParams: Promise
 function Filters({ filters }: { filters: JobListFilters }) {
   return (
     <div className="space-y-3">
-      {/* Status tabs: plain links. Changing the status keeps the search text
-          and drops the cursor (a new filter starts at the newest job). */}
       <nav aria-label="Filter by status" className="flex flex-wrap gap-1.5">
         {STATUS_TABS.map(({ label, status }) => {
           const current = filters.status === status;
@@ -85,14 +73,10 @@ function Filters({ filters }: { filters: JobListFilters }) {
         })}
       </nav>
 
-      {/* next/form with a string action = a GET form: submitting navigates to
-          /jobs?q=…&status=… on the client, without a full page reload. It
-          still works as a plain HTML form before JavaScript loads. */}
       <Form action="/jobs" className="flex gap-2" role="search">
         {filters.status && <input type="hidden" name="status" value={filters.status} />}
         <input
-          // key: Back/Forward or "Clear" changes q without remounting the
-          // page; a new key resets the box to the URL's value.
+          // back/forward changes q without a remount, so key resets the box
           key={filters.q ?? ""}
           name="q"
           type="search"
@@ -139,9 +123,6 @@ function Results({ page, filters }: { page: JobListPage; filters: JobListFilters
         ))}
       </ul>
 
-      {/* Keyset pagination only knows "the rows AFTER this one", so there is
-          "older" and "back to the newest", but no page numbers. The browser's
-          Back button returns to the previous page. */}
       <nav aria-label="Pages" className="flex justify-between text-sm">
         {filters.cursor ? (
           <Link

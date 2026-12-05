@@ -14,23 +14,14 @@ import { useNowSeconds } from "@/lib/use-clock";
 import { useJobStream } from "./use-job-stream";
 import type { Connection } from "./use-job-stream";
 
-/**
- * Phase 9.2: the live agent timeline. A vertical rail, Researcher → Analyst
- * → Critic, with the steps still to come shown greyed out, each Critic
- * review's verdict and feedback, and a connection indicator that says
- * honestly whether updates are arriving.
- */
 export function JobTimeline({ jobId, statusAtLoad }: { jobId: string; statusAtLoad: JobStatus }) {
   const router = useRouter();
-  // The status when this component MOUNTED. Kept out of the prop on purpose:
-  // router.refresh() re-renders the page with a newer status, and the
-  // stream must not be torn down and reopened because of that.
+  // frozen at mount: router.refresh() passes a newer status, which must not reopen the stream
   const [initialStatus] = useState(statusAtLoad);
   const refreshedOnStart = useRef(false);
 
   const onEvent = (event: JobEvent) => {
-    // 9.1: refresh the server-rendered parts (facts card, report) when the
-    // job starts, and when it ends. Not needed for a job already over at load.
+    // re-render the server parts (facts, report) when the job starts and ends
     if (initialStatus === "queued" && event.type === "step_started" && !refreshedOnStart.current) {
       refreshedOnStart.current = true;
       router.refresh();
@@ -55,7 +46,6 @@ export function JobTimeline({ jobId, statusAtLoad }: { jobId: string; statusAtLo
         <ConnectionIndicator connection={connection} onRetry={reconnectNow} />
       </div>
 
-      {/* Screen readers hear the current step when it changes. */}
       <p className="sr-only" aria-live="polite">
         {running ? `${describeStep(running.name, running.iteration).title} is working` : status}
       </p>
@@ -92,7 +82,6 @@ export function JobTimeline({ jobId, statusAtLoad }: { jobId: string; statusAtLo
   );
 }
 
-/** The live events win over the status read when the page was rendered. */
 function displayStatus(timeline: Timeline, statusAtLoad: JobStatus): JobStatus {
   if (timeline.outcome) return timeline.outcome.type;
   if (timeline.steps.length > 0) return "running";
@@ -112,7 +101,6 @@ function TimelineItem({ row, last }: { row: TimelineRow; last: boolean }) {
 
   return (
     <li className="relative flex gap-3 pb-5 last:pb-0" data-step-state={state}>
-      {/* The rail: a line from this dot down to the next one. */}
       {!last && (
         <span
           aria-hidden
@@ -126,7 +114,7 @@ function TimelineItem({ row, last }: { row: TimelineRow; last: boolean }) {
             {title}
           </span>
           {step && step.starts > 1 && (
-            // A retry or a resume of the same pass (not a revision).
+            // retry or resume of the same pass, not a revision
             <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">
               started {step.starts}×
             </span>
@@ -166,7 +154,6 @@ function Dot({ state }: { state: Step["status"] | "pending" }) {
   );
 }
 
-/** Duration (live while running) and tokens for a step that has started. */
 function StepMeta({ step }: { step: Step }) {
   const tokens = step.tokens
     ? ` · ${formatNumber(step.tokens.input + step.tokens.output)} tokens`
@@ -189,23 +176,14 @@ function StepMeta({ step }: { step: Step }) {
   );
 }
 
-/**
- * "running · 12 s", ticking. `since` is the worker's clock and `now` the
- * browser's: on one machine they agree; across machines, a skewed clock can
- * make this a little off (formatDuration shows a negative value as 0).
- */
+// since is the worker's clock, now is the browser's; skew can make this slightly off
 function Elapsed({ since }: { since?: string }) {
   const nowSec = useNowSeconds();
   if (!since || nowSec === 0) return <>running…</>;
-  // Whole seconds: it ticks once a second, so "12.0 s" would be false precision.
   const s = Math.max(0, Math.floor(nowSec - Date.parse(since) / 1000));
   return <>running · {s < 60 ? `${s} s` : formatDuration(s * 1000)}</>;
 }
 
-/**
- * Phase 7.5: the Critic's verdict on this draft, live (critic_feedback
- * events). A failed draft lists what the Analyst is asked to fix next.
- */
 function CritiqueDetail({ critique }: { critique: NonNullable<Step["critique"]> }) {
   const checks = Object.entries(critique.checks)
     .map(([name, ok]) => `${name} ${ok ? "✓" : "✗"}`)
@@ -234,12 +212,6 @@ function CritiqueDetail({ critique }: { critique: NonNullable<Step["critique"]> 
   );
 }
 
-/**
- * Phase 8: the job was answered from a cache, so no agent ran. Links to the
- * job that did the work (its timeline shows the real steps). A semantic hit
- * also shows WHICH question it matched, and how closely: the reader can judge
- * whether "similar" was similar enough.
- */
 function CacheHitNotice({ cached }: { cached: CachedAnswer }) {
   const semantic = cached.kind === "semantic";
   return (
@@ -267,10 +239,6 @@ function CacheHitNotice({ cached }: { cached: CachedAnswer }) {
   );
 }
 
-/**
- * Total LLM tokens for the job (Phase 5.4), summed live from llm_usage events.
- * The same numbers are stored on the jobs row and match Langfuse's trace.
- */
 function TokenSummary({ tokens }: { tokens: Tokens }) {
   const total = tokens.input + tokens.output;
   return (
@@ -293,10 +261,6 @@ function TokenSummary({ tokens }: { tokens: Tokens }) {
   );
 }
 
-/**
- * Whether live updates are arriving. "Live" only after the stream really
- * opened; on a loss, when the next attempt is, with a button to try now.
- */
 function ConnectionIndicator({
   connection,
   onRetry,

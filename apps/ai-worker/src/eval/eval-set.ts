@@ -1,22 +1,11 @@
-/**
- * Phase 6.6: the retrieval eval set for the Wikipedia RAG article.
- *
- * Each question has an ANSWER PHRASE: a short verbatim piece of the article
- * that answers it. A retrieved chunk is a hit if it contains the phrase.
- * That makes the expectation independent of chunk size (chunk #7 at 200
- * tokens is not chunk #7 at 800), so every setting is graded the same way.
- *
- * Written from the article text BEFORE any eval run, and kept fixed: tuning
- * the questions to the results would make the numbers meaningless.
- * Mix: 7 paraphrased (meaning) + 3 exact-term (names, acronyms, versions).
- */
-
+// a retrieved chunk is a hit if it contains the answer phrase, so grading doesn't depend on chunk size.
+// written before any eval run and kept fixed: don't tune these to the results.
 export const EVAL_ARTICLE = "https://en.wikipedia.org/wiki/Retrieval-augmented_generation";
 
 export interface EvalQuestion {
   id: string;
   question: string;
-  /** Verbatim from the article (whitespace and case are ignored when matching). */
+  // verbatim from the article; matching ignores whitespace and case
   answer: string;
   kind: "paraphrase" | "exact-term";
 }
@@ -84,7 +73,7 @@ export const EVAL_QUESTIONS: EvalQuestion[] = [
   },
 ];
 
-/** Off-topic questions: the article answers none of them. Used to test a distance cutoff. */
+// the article answers none of these; used to test a distance cutoff
 export const EVAL_CONTROLS = [
   "What is a good recipe for banana bread?",
   "Who won the 2018 FIFA World Cup?",

@@ -11,20 +11,6 @@ import {
 import type { FindingList, NumberedSource } from "@/lib/report";
 import { OpenSourceFromHash, SourceLink } from "./source-link";
 
-/**
- * Phase 9.3: the job's report, rendered for a reader: the summary, the
- * points with numbered citation markers, and the numbered sources, each
- * expanding to the passage it came from.
- *
- * A Server Component: the report and the passages arrive with the HTML, and
- * the only browser code is SourceLink (opening a passage on click).
- *
- * The report is validated, like any data crossing a boundary. A job completed
- * before 7.3 stored `{ summary }` only: its summary is shown, labelled.
- *
- * @param passages The cited passages' text by chunk id, or null if they
- *   couldn't be loaded (the report is still shown, without them).
- */
 export function ReportView({
   result,
   passages,
@@ -63,7 +49,6 @@ export function ReportView({
           <Points title="Risks" list="risks" empty="The sources don't mention any." {...lists} />
         </>
       ) : (
-        // The worker's "nothing found" report: an honest answer, not an error.
         <p className="text-sm text-zinc-500">The sources had no facts on this question.</p>
       )}
 
@@ -82,11 +67,6 @@ export function ReportView({
   );
 }
 
-/**
- * How the Critic loop ended (7.4). "Unverified" is the important case: the
- * Critic still saw problems in the best draft, so the reader is told WHERE,
- * with links to those points.
- */
 function ReviewNote({ review, report }: { review: NonNullable<Report["review"]>; report: Report }) {
   const revisions = review.chosenDraft - 1;
   if (review.verdict === "passed") {
@@ -130,7 +110,6 @@ function ReviewNote({ review, report }: { review: NonNullable<Report["review"]>;
   );
 }
 
-/** One list of points (key findings, opportunities or risks). */
 function Points({
   title,
   list,
@@ -142,7 +121,6 @@ function Points({
   list: FindingList;
   report: Report;
   numberOf: (chunkId: number) => number | undefined;
-  /** Shown when the list is empty; without it, an empty list isn't shown. */
   empty?: string;
 }) {
   const points = report[list];
@@ -183,15 +161,12 @@ function Point({
   return (
     <li
       id={id}
-      // scroll-mt: room above when jumped to; target: highlights the point a
-      // Critic link jumped to.
       className="scroll-mt-4 rounded-md border-l-2 border-zinc-300 py-1 pl-3 text-sm leading-relaxed target:border-amber-500 target:bg-amber-50 dark:border-zinc-700 dark:target:bg-amber-950"
     >
       {finding.text}
       {finding.citations.map((chunkId) => {
         const n = numberOf(chunkId);
         const citation = report.citations.find((c) => c.chunkId === chunkId);
-        // Can't happen for a report that passed ReportSchema; skip rather than crash.
         if (n === undefined || !citation) return null;
         return <SourceLink key={chunkId} n={n} title={sourceTitle(citation)} />;
       })}
@@ -199,7 +174,6 @@ function Point({
   );
 }
 
-/** "Retrieval-augmented generation › Applications" */
 const sourceTitle = ({ title, url, section }: NumberedSource["citation"]) =>
   [title ?? hostname(url), section].filter(Boolean).join(" › ");
 
@@ -245,8 +219,7 @@ function Sources({
                 </summary>
                 <div className="space-y-2 border-t border-zinc-200 px-3 py-3 dark:border-zinc-800">
                   {passage ? (
-                    // Text from a web page: rendered as TEXT (React escapes it),
-                    // never as HTML. pre-line keeps its paragraph breaks.
+                    // scraped text: keep it as escaped text, never dangerouslySetInnerHTML
                     <blockquote className="border-l-2 border-blue-300 pl-3 leading-relaxed whitespace-pre-line text-zinc-700 dark:border-blue-800 dark:text-zinc-300">
                       {passage.content}
                     </blockquote>
@@ -277,10 +250,7 @@ function Sources({
   );
 }
 
-/**
- * A result stored before Phase 7.3 (`{ summary }` only), or an unknown shape:
- * show what we can, and say why it looks different.
- */
+// older jobs stored only { summary }
 function OlderResult({ result }: { result: unknown }) {
   const summary =
     typeof result === "object" && result !== null && "summary" in result

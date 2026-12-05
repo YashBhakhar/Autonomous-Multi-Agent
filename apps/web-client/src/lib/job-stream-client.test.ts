@@ -6,7 +6,6 @@ const jobId = "3f1c2b8e-9a4d-4c6b-8f2e-1a2b3c4d5e6f";
 const at = "2026-11-24T10:00:00.000Z";
 const URL_ = `http://gateway.test/jobs/${jobId}/stream`;
 
-/** An EventSource we drive by hand: open it, send events, fail it. */
 class FakeEventSource implements EventSourceLike {
   onopen: EventSourceLike["onopen"] = null;
   onmessage: EventSourceLike["onmessage"] = null;
@@ -28,7 +27,6 @@ class FakeEventSource implements EventSourceLike {
   }
 }
 
-/** Opens a stream with fakes everywhere; returns handles to inspect and drive it. */
 function setup(finishedAtLoad = false) {
   const sources: FakeEventSource[] = [];
   const connections: Connection[] = [];
@@ -68,7 +66,7 @@ function setup(finishedAtLoad = false) {
 describe("openJobStream", () => {
   it("goes live on open and passes events through", () => {
     const s = setup();
-    expect(s.current().url).toBe(URL_); // no resume point yet
+    expect(s.current().url).toBe(URL_);
     s.current().open();
     s.current().send(7, { type: "step_started", step: "researcher" });
     expect(s.connections.at(-1)).toEqual({ state: "live" });
@@ -81,7 +79,6 @@ describe("openJobStream", () => {
     s.current().send(7, { type: "step_started", step: "researcher" });
     s.current().fail();
 
-    // Closed by us, so the browser's own retry can't race ours.
     expect(s.sources[0]!.closed).toBe(true);
     expect(s.connections.at(-1)).toEqual({
       state: "reconnecting",
@@ -149,7 +146,7 @@ describe("openJobStream", () => {
     s.current().fail();
     s.stream.close();
     expect(s.timers[0]!.cleared).toBe(true);
-    s.stream.reconnectNow(); // no-op once closed
+    s.stream.reconnectNow();
     expect(s.sources).toHaveLength(1);
   });
 });

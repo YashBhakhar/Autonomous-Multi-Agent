@@ -1,12 +1,4 @@
-/**
- * Phase 5.3 "Done when": a job appears in Langfuse as ONE trace, with nested
- * LLM calls, prompts, latency and tokens. Asks the Langfuse API (not the UI),
- * prints the observation tree, and checks the shape.
- *
- *   pnpm verify:trace <jobId>   (copy the id from the job page URL)
- *
- * Exits with code 1 if the trace is missing or not shaped as expected.
- */
+// pnpm verify:trace <jobId>
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import {
   type Observation,
@@ -32,15 +24,13 @@ if (obs.length === 0) {
   process.exit(1);
 }
 
-// --- Print the tree ---------------------------------------------------------
 obs.sort((a, b) => a.startTime.localeCompare(b.startTime));
 const ids = new Set(obs.map((o) => o.id));
 const latency = (o: Observation) =>
   o.latency !== null ? `${Math.round(o.latency * 1000)} ms` : "open";
 
 function print(parentId: string | null, depth: number): void {
-  // Roots: no parent, or a parent that isn't in this trace (the job span's
-  // "remote" parent, see EXTERNAL_PARENT_SPAN_ID in ai-core/tracing.ts).
+  // the job span's parent is external (EXTERNAL_PARENT_SPAN_ID), so treat missing parents as roots
   const children = obs.filter((o) =>
     parentId === null
       ? !o.parentObservationId || !ids.has(o.parentObservationId)
@@ -62,7 +52,6 @@ function print(parentId: string | null, depth: number): void {
 console.log(`\nTrace with ${obs.length} observations:`);
 print(null, 0);
 
-// --- Check the shape ----------------------------------------------------------
 const byId = new Map(obs.map((o) => [o.id, o]));
 const generations = obs.filter((o) => o.type === "GENERATION");
 const nested = generations.filter((g) => {

@@ -1,29 +1,9 @@
-/**
- * Phase 10.3: the REPORT eval set, 15 fixed requests against the stored
- * corpus (the Wikipedia "Retrieval-augmented generation" article, 13 chunks).
- *
- * Each case states EXPECTED PROPERTIES, not an expected text: an LLM never
- * writes the same report twice, but a good report always has these.
- *  - answerable (13): the article answers it. The report must cite its
- *    findings, and mention every `mustMention` group: a group passes if ANY
- *    of its alternatives appears (case-insensitive) in the summary or a
- *    finding. Alternatives cover wording, not meaning ("100 billion" has no
- *    synonym, but "telescope" / "james webb" are two ways to say it).
- *  - out-of-scope (2): the article says nothing about it. The honest report
- *    has NO findings (the "nothing found" report). Any finding is, by
- *    definition, an unsupported claim.
- * Whether claims are SUPPORTED is scored separately by the judge (judge.ts).
- *
- * Written from the chunk text BEFORE any eval run and kept fixed: editing the
- * cases to match the results would make the scores meaningless. Add cases
- * (new ids) rather than change old ones, so old runs stay comparable.
- */
-
+// a mustMention group passes if any alternative appears (case-insensitive) in the summary or a finding.
+// out-of-scope cases expect no findings. written before any eval run and kept fixed: add new ids rather than edit old ones.
 export interface ReportCase {
   id: string;
   query: string;
   kind: "answerable" | "out-of-scope";
-  /** Lower-case alternatives per group. Empty for out-of-scope. */
   mustMention: string[][];
 }
 

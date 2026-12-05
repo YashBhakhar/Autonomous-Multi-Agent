@@ -1,15 +1,5 @@
-/**
- * Phase 11.3 "Done when": structured logs with jobId and traceId.
- *
- *   pnpm verify:logs
- *
- * One job, end to end, with BOTH services logging JSON:
- *   - the BUILT gateway (child process, LOG_FORMAT=json, LOG_LEVEL=debug);
- *   - the production worker wiring in this process, its log lines captured;
- *   - the fake Groq API (no quota), the test database and Redis DB 1 (wiped
- *     before and after, the same guards as the integration tests).
- * Then it checks every line and prints a few. Exits 1 if a check fails.
- */
+// runs one job with both services logging json and checks every line carries jobId
+// and traceId. uses the test db, redis db 1 and the fake groq api.
 import { fileURLToPath } from "node:url";
 import { getAiEnv, getChatModel, initLogging, jobTraceId } from "@repo/ai-core";
 import { startFakeLlmServer } from "@repo/ai-core/testing";
@@ -33,11 +23,10 @@ type Line = Record<string, unknown> & { msg?: string; time?: string };
 try {
   process.loadEnvFile(fileURLToPath(new URL("../../../../.env", import.meta.url)));
 } catch {
-  // no .env: the URLs come from the environment
+  // no .env: the urls come from the environment
 }
 const env = integrationEnvFrom(process.env);
 
-// The worker's lines go into this array (and nowhere else).
 const workerLines: Line[] = [];
 const workerLog = initLogging({
   service: "ai-worker",
@@ -76,7 +65,7 @@ const worker = createResearchWorker({
     LLM_TIMEOUT_MS: 30_000,
   },
 });
-logWorkerLifecycle(worker, workerLog); // the same lifecycle lines as main.ts
+logWorkerLifecycle(worker, workerLog);
 void worker.run();
 
 const checks: { name: string; ok: boolean; detail: string }[] = [];
@@ -93,7 +82,6 @@ try {
   });
   const startupLines = gateway.output().split("\n").filter(Boolean).length;
 
-  // One job: POST (with our own request id), the SSE stream to the end, GET.
   const res = await fetch(`${gateway.url}/jobs`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-request-id": REQUEST_ID },
@@ -111,7 +99,6 @@ try {
   console.log(`stream: ${events.map((e) => e.event.type).join(" → ")}\n`);
   await new Promise((r) => setTimeout(r, 300)); // the last request line is written on finish
 
-  // --- Parse ---
   const raw = gateway.output().split("\n").filter(Boolean);
   const unparsable = raw.filter((l) => {
     try {
@@ -131,7 +118,6 @@ try {
   const traceId = jobTraceId(jobId);
   const all = [...gatewayLines, ...workerLines];
 
-  // --- Checks ---
   check(
     "every line is JSON with level, time, service and msg",
     unparsable.length === 0 &&
@@ -151,8 +137,7 @@ try {
   const requestLines = gatewayLines.filter(
     (l) => l.res !== undefined && l.responseTime !== undefined,
   );
-  // About THIS job: the POST that created it, and every URL with its id. (The
-  // harness's readiness probe, GET /jobs, is about no job: no jobId, correctly.)
+  // the readiness probe (GET /jobs) is about no job, so it correctly has no jobId
   const aboutJob = requestLines.filter(
     (l) =>
       (reqOf(l).method === "POST" && reqOf(l).url === "/jobs") ||
@@ -165,8 +150,8 @@ try {
     `${aboutJob.length} request lines (${aboutJob.map((l) => `${reqOf(l).method} ${reqOf(l).url}`).join(", ")})` +
       (requestMissing.length ? `; missing on ${JSON.stringify(requestMissing[0]?.req)}` : ""),
   );
-  // Inside those requests, lines logged BEFORE the job existed (the cache
-  // lookup) can't know the jobId: they share the request id with ones that do.
+  // lines logged before the job existed (the cache lookup) can't know its jobId;
+  // they share the request id with lines that do
   const jobRequestIds = new Set(aboutJob.map((l) => reqOf(l).id));
   const inJobRequests = gatewayLines.filter((l) => jobRequestIds.has(reqOf(l).id));
   const early = inJobRequests.filter((l) => l.jobId === undefined);
@@ -194,7 +179,6 @@ try {
     "API key and query absent",
   );
 
-  // --- Show a few lines ---
   const sample = (lines: Line[], pick: (l: Line) => boolean) => {
     const line = lines.find(pick);
     if (line) console.log(JSON.stringify(line));

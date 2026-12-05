@@ -13,8 +13,7 @@ describe("fake LLM server", () => {
   afterEach(() => server?.close());
 
   it("answers with a canned completion by default", async () => {
-    // No upper bound on the time: "fast" assertions flake when the whole
-    // monorepo's tests share the CPU (it failed once under `pnpm test`).
+    // no upper bound on time: it flakes when the whole monorepo runs tests at once
     server = await startFakeLlmServer({ log: false });
     const res = await ask(server, "plain question");
     expect(res.status).toBe(200);
@@ -27,7 +26,7 @@ describe("fake LLM server", () => {
     const started = performance.now();
     const res = await ask(server, "plain question");
     expect(res.status).toBe(200);
-    // A little slack below 200: timers can fire ~1 ms early.
+    // timers can fire ~1 ms early
     expect(performance.now() - started).toBeGreaterThanOrEqual(195);
   });
 

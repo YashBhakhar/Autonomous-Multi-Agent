@@ -17,18 +17,10 @@ import { BarList, Meter, Panel, StatTile } from "./charts";
 
 export const metadata: Metadata = { title: "Stats · Research Engine" };
 
-/** Under this many, a rate is shown with a "small sample" warning. */
 const SMALL_SAMPLE = 20;
-/** A job queued or running for longer than this is probably stuck. */
 const STUCK_AFTER_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * /stats (Phase 9.4): how the system is doing, for the jobs submitted in a
- * window: cache hit rate, tokens spent vs saved, time per step, failures.
- * A Server Component: the numbers come from `GET /stats` (Postgres) on every
- * request, and the window lives in the URL (`?range=30d`), like /jobs.
- */
 export default async function StatsPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const range = parseStatsRange(await searchParams);
   const stats = await getStats(range.days);
@@ -143,7 +135,6 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
   );
 }
 
-/** The window, as links: the URL is the state (shareable, Back works). */
 function RangeTabs({ current }: { current: StatsRange }) {
   return (
     <nav aria-label="Time window" className="flex gap-1 text-sm">
@@ -168,17 +159,12 @@ function RangeTabs({ current }: { current: StatsRange }) {
   );
 }
 
-/** A rate over a few events is mostly noise: say so next to it. */
 function SmallSample({ n }: { n: number }) {
   if (n === 0 || n >= SMALL_SAMPLE) return null;
   return <span className="text-amber-700 dark:text-amber-400"> · small sample</span>;
 }
 
-/**
- * Jobs that never finish don't show up as failures: they just sit there.
- * The oldest open job's age is the signal (the 9.1 data note: two seed rows
- * and a job from 17 Nov are stuck in `queued`/`running`).
- */
+// stuck jobs never show up as failures, so flag the age of the oldest open one
 function StuckWarning({ stats }: { stats: Stats }) {
   const { inProgress, oldestInProgressAt } = stats.jobs;
   if (inProgress === 0 || !oldestInProgressAt) return null;
@@ -210,7 +196,6 @@ function StuckWarning({ stats }: { stats: Stats }) {
   );
 }
 
-/** The cache's value in one picture: a run vs a cache answer, on one scale. */
 function AnswerTimes({ stats }: { stats: Stats }) {
   const { runAnswerP50Ms: run, cacheAnswerP50Ms: cache } = stats.latency;
   if (run === null && cache === null) return null;
@@ -234,7 +219,6 @@ function AnswerTimes({ stats }: { stats: Stats }) {
   );
 }
 
-/** Where the time goes: the median per agent, and the full numbers in a table. */
 function StepTimes({ stats }: { stats: Stats }) {
   if (stats.steps.length === 0) return null;
   const ms = (value: number | null) => (value === null ? "—" : formatDuration(value));
@@ -303,7 +287,6 @@ function StepTimes({ stats }: { stats: Stats }) {
   );
 }
 
-/** Why jobs failed, most common first (grouped by the error's category). */
 function Failures({ stats }: { stats: Stats }) {
   const { reasons } = stats.failures;
   if (reasons.length === 0) return null;
@@ -325,7 +308,7 @@ function Failures({ stats }: { stats: Stats }) {
           label: r.reason,
           value: r.count,
           text: formatNumber(r.count),
-          hint: r.reason, // the label column truncates long causes
+          hint: r.reason,
         }))}
       />
     </Panel>

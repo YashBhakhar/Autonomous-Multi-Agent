@@ -12,8 +12,6 @@ import {
   rateLimitWait,
 } from "./retry.js";
 
-// Only the two fields isFinalAttempt reads. `attemptsMade` = attempts that
-// already FAILED, as seen from inside the processor.
 const job = (attemptsMade: number, attempts?: number) => ({
   attemptsMade,
   opts: attempts === undefined ? {} : { attempts },
@@ -59,9 +57,6 @@ describe("errorMessage", () => {
   });
 });
 
-// --- Phase 5.5 ---------------------------------------------------------------
-
-/** Shaped like the Groq SDK's errors (see the 5.5 probe against the fake server). */
 const apiError = (status: number, extra = {}) =>
   Object.assign(new Error(`${status} provider error`), {
     status,
@@ -109,8 +104,8 @@ describe("providerAwareBackoff", () => {
   });
 
   it("never retries sooner than the provider's Retry-After", () => {
-    expect(backoff(1, new RetryableError("429", 7_000))).toBe(7_000); // 7 s > 2 s
-    expect(backoff(2, new RetryableError("429", 1_000))).toBe(4_000); // 4 s > 1 s
+    expect(backoff(1, new RetryableError("429", 7_000))).toBe(7_000);
+    expect(backoff(2, new RetryableError("429", 1_000))).toBe(4_000);
   });
 
   it("caps the delay at 5 min", () => {

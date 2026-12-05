@@ -3,11 +3,6 @@ import { StatusBadge } from "@/components/status-badge";
 import type { JobSummaryView } from "@/lib/api";
 import { formatDateTime, formatDuration, formatNumber, hostname, jobTiming } from "@/lib/format";
 
-/**
- * One job in a list (the /jobs page and the home page's "Recent jobs").
- * No hooks, no "use client": it renders on the server, so its dates are
- * formatted once, in one timezone (see formatDateTime).
- */
 export function JobListItem({ job }: { job: JobSummaryView }) {
   const cached = job.cacheStatus === "exact_hit" || job.cacheStatus === "semantic_hit";
   const tokens = job.promptTokens + job.completionTokens;
@@ -42,8 +37,7 @@ function durationText(job: JobSummaryView): string {
   const { totalMs } = jobTiming(job);
   if (job.status === "queued") return "waiting for a worker";
   if (job.status === "running") return "running";
-  // A failed job is "failed after 2 min": how long until it gave up.
-  if (totalMs === null) return job.status; // finished, but no finishedAt (very old rows)
+  if (totalMs === null) return job.status; // old rows have no finishedAt
   return job.status === "failed"
     ? `failed after ${formatDuration(totalMs)}`
     : formatDuration(totalMs);

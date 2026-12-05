@@ -5,7 +5,6 @@ import { EMBEDDING_DIMENSIONS, getAiEnv } from "./env.js";
 import { classifyLlmError } from "./errors.js";
 import { ProviderConfigError } from "./providers.js";
 
-// Fake key: every request goes to the fake fetch below, never to Google.
 const env = getAiEnv({ EMBEDDINGS_PROVIDER: "gemini", GOOGLE_API_KEY: "AIza_FAKE_SECRET" });
 
 interface SentRequest {
@@ -22,7 +21,6 @@ interface SentRequest {
   };
 }
 
-/** A fake Gemini: records each request and embeds text i as [i+1, 0, 0, ...] × 3 (not unit length). */
 function fakeGemini(respond?: (req: SentRequest) => Response) {
   const sent: SentRequest[] = [];
   const fetchFn = (async (url: string, init: RequestInit) => {
@@ -60,7 +58,7 @@ describe("createEmbedder (Gemini)", () => {
     expect(sent[0]!.body.requests).toEqual([
       {
         model: "models/gemini-embedding-001",
-        content: { parts: [{ text: "a\n\nb" }] }, // newlines kept
+        content: { parts: [{ text: "a\n\nb" }] },
         taskType: "RETRIEVAL_DOCUMENT",
         title: "RAG > Techniques",
         outputDimensionality: EMBEDDING_DIMENSIONS,
@@ -68,7 +66,7 @@ describe("createEmbedder (Gemini)", () => {
       {
         model: "models/gemini-embedding-001",
         content: { parts: [{ text: "c" }] },
-        taskType: "RETRIEVAL_DOCUMENT", // no title key at all when there is none
+        taskType: "RETRIEVAL_DOCUMENT",
         outputDimensionality: EMBEDDING_DIMENSIONS,
       },
     ]);
@@ -89,7 +87,6 @@ describe("createEmbedder (Gemini)", () => {
     const vectors = await embedder.embedQueries(["q 1", "q 2", "q 3"]);
     expect(sent).toHaveLength(1);
     expect(sent[0]!.body.requests.map((r) => r.taskType)).toEqual(Array(3).fill("RETRIEVAL_QUERY"));
-    // "q n" was embedded as [3n, 4]: the ratio survives normalising.
     [0.75, 1.5, 2.25].forEach((ratio, i) =>
       expect(vectors[i]![0]! / vectors[i]![1]!).toBeCloseTo(ratio),
     );
@@ -100,7 +97,6 @@ describe("createEmbedder (Gemini)", () => {
     const vectors = await embedder.embedDocuments(docs(250));
     expect(sent.map((s) => s.body.requests.length)).toEqual([100, 100, 50]);
     expect(vectors).toHaveLength(250);
-    // Vector i was built from "chunk i": [3i, 4] → normalised [3i, 4] / length
     vectors.forEach((v, i) => expect(v[0]! / v[1]!).toBeCloseTo((3 * i) / 4));
   });
 
@@ -129,11 +125,11 @@ describe("createEmbedder (Gemini)", () => {
           }),
     );
     await expect(embedder.embedDocuments(docs(250))).rejects.toMatchObject({ status: 503 });
-    expect(calls).toBe(2); // the third batch was never sent
+    expect(calls).toBe(2);
   });
 
   it("aborts a request that takes longer than timeoutMs, with a retryable TimeoutError", async () => {
-    // A fetch that never answers on its own: only the abort signal ends it.
+    // never resolves on its own; only the abort signal ends it
     const hang = ((_url: string, init: RequestInit) =>
       new Promise((_resolve, reject) =>
         init.signal?.addEventListener("abort", () => reject(init.signal?.reason)),
@@ -198,7 +194,7 @@ describe("createEmbedder (Gemini)", () => {
       ],
       ["all zeros", { embeddings: [{ values: new Array(768).fill(0) }] }, /all zeros/],
     ])("a 200 with %s: InvalidEmbeddingError, NOT retryable", async (_, body, message) => {
-      // JSON turns NaN into null, which fails the same check.
+      // JSON turns NaN into null, which fails the same check
       const { embedder } = fakeGemini(() => Response.json(body));
       const err = await embedder.embedQuery("q").catch((e: unknown) => e);
       expect(err).toBeInstanceOf(InvalidEmbeddingError);

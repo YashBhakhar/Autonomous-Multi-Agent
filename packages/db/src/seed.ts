@@ -1,10 +1,4 @@
-/**
- * Sample data for UI work: `pnpm db:seed`.
- *
- * Idempotent: every job has a FIXED uuid. Jobs are inserted with
- * ON CONFLICT DO NOTHING, and events are inserted only for the jobs that were
- * actually new. Run it once or ten times, the result is the same.
- */
+// Sample data for UI work. Idempotent: fixed ids, and events only go in for newly inserted jobs.
 import { DatabaseUrlSchema, loadEnv } from "@repo/config/env";
 import { z } from "zod";
 
@@ -12,27 +6,23 @@ import { createDb } from "./client.js";
 import { jobEvents, jobs, type NewJob, type NewJobEventRow } from "./schema/index.js";
 
 try {
-  process.loadEnvFile("../../.env"); // cwd is packages/db when run via pnpm
+  process.loadEnvFile("../../.env");
 } catch {
   // no .env file: rely on real environment variables
 }
 const env = loadEnv(z.object({ DATABASE_URL: DatabaseUrlSchema }));
 
-// Timestamps relative to "now" so the job list looks fresh.
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
 
 type SeedEvent = Pick<NewJobEventRow, "type" | "payload"> & { at: Date };
 type SeedJob = NewJob & { id: string; events: SeedEvent[] };
 
-/** One job per status, so every UI state (badge, spinner, error) has data. */
 const seedJobs: SeedJob[] = [
   {
     id: "00000000-0000-4000-8000-000000000001",
     query: "What are the main risks of adopting serverless for a fintech startup?",
     status: "completed",
     cacheKey: "seed-completed",
-    // The Phase 7.3 Report shape. (Already-seeded databases keep the old
-    // { summary } row: the seed never overwrites, and the job page labels it.)
     result: {
       summary:
         "Cold starts, vendor lock-in and compliance auditing are the main risks of serverless for a fintech startup.",
@@ -122,7 +112,7 @@ const seedJobs: SeedJob[] = [
     status: "queued",
     cacheKey: "seed-queued",
     createdAt: minutesAgo(1),
-    events: [], // nothing has happened yet
+    events: [],
   },
 ];
 
@@ -130,16 +120,14 @@ async function main() {
   const { db, pool } = createDb(env.DATABASE_URL, { maxConnections: 1 });
 
   try {
-    // One transaction: either all seed data lands, or none of it does.
     const { insertedJobs, insertedEvents } = await db.transaction(async (tx) => {
       const inserted = await tx
         .insert(jobs)
         .values(seedJobs.map(({ events: _events, ...job }) => job))
-        .onConflictDoNothing({ target: jobs.id }) // already seeded -> skip
+        .onConflictDoNothing({ target: jobs.id })
         .returning({ id: jobs.id });
 
-      // Only jobs that were new in THIS run get events. Without this check a
-      // second run would append duplicate events (job_events ids are generated).
+      // only new jobs get events, otherwise a re-run would duplicate them
       const newIds = new Set(inserted.map((r) => r.id));
       const events = seedJobs
         .filter((job) => newIds.has(job.id))

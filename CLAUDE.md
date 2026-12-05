@@ -2,11 +2,11 @@
 
 This is a **learning project**. The user is an experienced fullstack developer
 (TypeScript, React/Next.js, REST, SQL) who is **new to queues, RAG, agents and
-LLMOps**. The goal is understanding, not just working code. The roadmap is
-[`ai_event_driven_microservices_blueprint.md`](ai_event_driven_microservices_blueprint.md):
-work through it **one micro-step at a time**.
+LLMOps**. The goal is understanding, not just working code. The user picks the
+next step; work through it **one micro-step at a time**. The design decisions so
+far are in [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
-## Response format for every blueprint step
+## Response format for every step
 
 Use these sections, in this order, with these headings. Concepts come first;
 file changes come later. Explain like a senior engineer mentoring a peer: plain
@@ -68,18 +68,18 @@ Exact **PowerShell** commands for the user to run, then the expected output.
   fallback then silently checks an old job.
 - Where there is a UI, prefer "submit in the browser, copy the id from the URL".
 
-Then **STOP** and wait for confirmation. Tick the blueprint checkbox only after
-the user confirms, and always re-read the blueprint section before saying a step
-is finished.
+Then **STOP** and wait for confirmation before calling the step finished.
 
 Answers to quick questions between steps don't need this format.
 
 ## Working rules
 
-- Read the blueprint section before starting a step.
 - Run installs, builds and verification yourself; the user runs the final check.
 - Before handing over: Prettier, typecheck, lint, tests and build must pass.
-- **No git commands** yet.
+- **Git is allowed.** The remote is the user's personal GitHub over the SSH
+  alias `github-personal`, with name and email set in this repo only (the
+  global config is a company account). Never point the remote at plain
+  `github.com` or change the global git config. Never commit `.env*` files.
 - **Never write `.env*` files** (a deny rule blocks it). Give the user the lines
   to add. Never print secrets: Node scripts can read `.env` with
   `process.loadEnvFile`, and print key NAMES only.

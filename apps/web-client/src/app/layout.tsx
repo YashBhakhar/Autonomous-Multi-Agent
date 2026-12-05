@@ -8,7 +8,6 @@ export const metadata: Metadata = {
   description: "Submit a research question and watch the agents work.",
 };
 
-/** Wraps every page. A Server Component: it renders on the server only. */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">

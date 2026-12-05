@@ -2,15 +2,6 @@ import type { ReactNode } from "react";
 import type { JobView } from "@/lib/api";
 import { formatDateTime, formatDuration, isWebUrl, jobTiming } from "@/lib/format";
 
-/**
- * Phase 9.1: the job's facts, from its row in Postgres: input, timing,
- * cache lookup, id. A Server Component, so it shows the row AS LOADED;
- * JobTimeline calls router.refresh() when the job starts and when it ends,
- * which re-renders this with the new timestamps.
- *
- * Status and tokens are NOT here: the timeline shows them LIVE from the
- * event stream (this card would be stale while the job runs).
- */
 export function JobFacts({ job }: { job: JobView }) {
   const { queueMs, runMs, totalMs } = jobTiming(job);
   const hit = job.cacheStatus === "exact_hit" || job.cacheStatus === "semantic_hit";
@@ -20,8 +11,6 @@ export function JobFacts({ job }: { job: JobView }) {
       {job.url && (
         <Fact label="Source">
           {isWebUrl(job.url) ? (
-            // rel: the page we open gets no handle on this tab (noopener), no
-            // Referer revealing our job URL (noreferrer), and no SEO credit.
             <a
               href={job.url}
               target="_blank"
@@ -41,7 +30,6 @@ export function JobFacts({ job }: { job: JobView }) {
       </Fact>
 
       {hit ? (
-        // Nothing queued, nothing ran: the time that matters is the lookup.
         <Fact label="Answered">
           from the cache
           {job.cacheLookupMs != null && ` in ${formatDuration(job.cacheLookupMs)}`}
@@ -80,11 +68,6 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/**
- * Phase 8.3: what the cache lookup did, so "why did this run, when I asked
- * something similar yesterday?" has an answer on the page. A hit's details
- * (which question, which job) are in the timeline's cache notice.
- */
 function CacheFact({ job }: { job: JobView }) {
   const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
   let text: string;
@@ -114,7 +97,7 @@ function CacheFact({ job }: { job: JobView }) {
       break;
     }
     default:
-      return null; // jobs from before 8.3 have no lookup record
+      return null; // older jobs have no lookup record
   }
   return <Fact label="Cache">{text}</Fact>;
 }

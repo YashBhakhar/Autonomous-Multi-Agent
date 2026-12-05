@@ -1,20 +1,5 @@
 import { z } from "zod";
 
-/*
- * THE CRITIC (Phase 7.4): scores a report draft against a rubric.
- *
- *   cited     Does every point cite a chunk the notes cite?
- *             Checked in CODE (exact, free). The Analyst's schema already
- *             guarantees it, so it is a safety net and never costs a token.
- *   grounded  Is every claim backed by the notes it cites?      → LLM judge
- *   complete  Does it answer the request, and name what the notes leave open? → LLM judge
- *
- * Two layers again (as for the report):
- *  - CritiqueDraftSchema is what the CRITIC LLM writes: feedback, then verdicts.
- *  - CritiqueSchema is what we STORE: all three checks, and `pass`, computed
- *    in code. The model never decides `pass` on its own.
- */
-
 export const CRITERIA = ["cited", "grounded", "complete"] as const;
 export const CriterionSchema = z.enum(CRITERIA);
 export type Criterion = z.infer<typeof CriterionSchema>;
@@ -32,11 +17,7 @@ export const FeedbackItemSchema = z.object({
 });
 export type FeedbackItem = z.infer<typeof FeedbackItemSchema>;
 
-/**
- * What the Critic LLM writes. `feedback` comes FIRST on purpose: JSON is
- * generated in order, so the model lists the problems before it gives its
- * verdicts, and the verdicts follow from them (reason, then conclude).
- */
+// feedback comes first on purpose: the model lists problems before giving verdicts
 export const CritiqueDraftSchema = z
   .object({
     feedback: z
@@ -52,9 +33,7 @@ export const CritiqueDraftSchema = z
         "true if the draft answers the request and names the important open questions (gaps).",
       ),
   })
-  // Verdicts and feedback must agree, or the Analyst gets a "fail" it can't act
-  // on (or a "pass" with complaints). An inconsistent answer goes through the
-  // repair loop like any other schema error.
+  // verdicts and feedback must agree, otherwise the analyst gets a fail it can't act on
   .superRefine((c, ctx) => {
     for (const criterion of ["grounded", "complete"] as const) {
       const items = c.feedback.filter((f) => f.criterion === criterion).length;
@@ -76,28 +55,20 @@ export const CritiqueDraftSchema = z
   });
 export type CritiqueDraft = z.infer<typeof CritiqueDraftSchema>;
 
-/** One review, as stored: every check, the feedback, and the verdict. */
 export const CritiqueSchema = z.object({
-  /** true only if every check passed (computed in code). */
+  // computed in code from the checks, never decided by the model
   pass: z.boolean(),
   checks: z.object({ cited: z.boolean(), grounded: z.boolean(), complete: z.boolean() }),
   feedback: z.array(FeedbackItemSchema),
 });
 export type Critique = z.infer<typeof CritiqueSchema>;
 
-/**
- * Attached to the stored report: how the Critic loop ended.
- *  - passed: the chosen draft passed every check.
- *  - unverified: the loop hit its cap (3 drafts) without a pass; the best
- *    draft is stored anyway, with the problems the Critic still saw.
- */
+// unverified = hit the draft cap without a pass; the best draft is stored anyway
 export const ReviewSchema = z.object({
   verdict: z.enum(["passed", "unverified"]),
-  /** How many drafts the Analyst wrote (1 = accepted first time). */
   drafts: z.number().int().positive(),
-  /** Which draft became the report (1-based). */
+  // 1-based
   chosenDraft: z.number().int().positive(),
-  /** The Critic's feedback on the chosen draft. Empty when it passed. */
   openIssues: z.array(FeedbackItemSchema),
 });
 export type Review = z.infer<typeof ReviewSchema>;

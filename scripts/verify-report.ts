@@ -1,21 +1,4 @@
-/**
- * Phase 7.3 "Done when": a job's report is a valid Report, and every citation
- * leads back to the Researcher's notes and to a real chunk.
- *
- *   pnpm verify:report <jobId>
- *
- * The job id is REQUIRED (copy it from the job page URL): a "latest job"
- * fallback would silently check an old job when a submit failed.
- * Reads Postgres only. Exits 1 if anything is wrong.
- *
- * Checks:
- *  - the job is completed and jobs.result matches ReportSchema;
- *  - the researcher checkpoint matches ResearcherOutputSchema;
- *  - jobs.result is exactly the chosen analyst draft's report (7.4: plus
- *    the review; with the Critic loop there can be up to 3 drafts);
- *  - every citation is a chunk the notes cite (the Analyst saw only the notes);
- *  - every citation's chunk exists in `chunks` now, with the same URL.
- */
+// pnpm verify:report <jobId>
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import { ReportSchema, ResearcherOutputSchema } from "@repo/shared-types";
 import { isDeepStrictEqual } from "node:util";
@@ -106,7 +89,7 @@ Review: ${r.review.verdict}, draft ${r.review.chosenDraft} of ${r.review.drafts}
   check(research.success, "the researcher checkpoint matches ResearcherOutputSchema");
   if (!research.success) console.log(research.error.issues.slice(0, 5));
 
-  // 7.4: the stored report is the CHOSEN draft plus its review (7.3: draft 1, no review).
+  // stored result = chosen draft + review; older jobs have no review and only draft 1
   const chosenDraft = report.success ? (report.data.review?.chosenDraft ?? 1) : 1;
   const analyst = outputOf("analyst", chosenDraft) as { report?: unknown } | undefined;
   const { review: _review, ...withoutReview } = (row.result ?? {}) as Record<string, unknown>;

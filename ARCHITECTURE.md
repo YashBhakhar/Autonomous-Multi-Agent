@@ -5,9 +5,7 @@ what would change if the same system were built for a client. Each decision also
 **when** to change it, so the record stays useful after the first version.
 
 **Who it's for:** a tech lead or reviewer deciding whether to take this design to a client,
-and whoever maintains it next. The step-by-step build history is in
-[`ai_event_driven_microservices_blueprint.md`](ai_event_driven_microservices_blueprint.md);
-its Section 3 is the short version of this document.
+and whoever maintains it next.
 
 **Status (2026-12):** a single-user local system. Free LLM tiers, native Postgres and Redis in
 WSL, no deployment, no authentication. Everything below marked _measured_ was run on it.
@@ -245,11 +243,11 @@ These held up under testing and are worth keeping in any version:
 
 ## 6. Measured numbers
 
-| What                          | Result                                                                     | Where it came from        |
-| ----------------------------- | -------------------------------------------------------------------------- | ------------------------- |
-| Semantic cache threshold      | 0.90: 13/20 paraphrases hit, 0 false hits (46 labelled pairs)              | `pnpm eval:cache` (8.3)   |
-| Exact / semantic cache hit    | ~5 ms / ~100–300 ms (the embedding call dominates)                         | 8.1–8.2                   |
-| Tokens per real job           | ~18.6K (Researcher ~4.8K, ~6.4K per Analyst+Critic draft)                  | Langfuse, 10.3            |
-| Gateway under a 100-job burst | `POST /jobs` p50 19 ms, p99 ~170 ms                                        | `pnpm load:test` (10.4)   |
-| Throughput, fake 1 s LLM      | limiter-bound 3.07 jobs/s; concurrency-bound 3.99 (Little's law: 4.00)     | `pnpm load:test` (10.4)   |
-| Report quality, prompt v1     | grounded 0.95, coverage 1.00, citations 1.00 (11 of 15 cases, preliminary) | `pnpm eval:report` (10.3) |
+| What                          | Result                                                                     | Where it came from  |
+| ----------------------------- | -------------------------------------------------------------------------- | ------------------- |
+| Semantic cache threshold      | 0.90: 13/20 paraphrases hit, 0 false hits (46 labelled pairs)              | `pnpm eval:cache`   |
+| Exact / semantic cache hit    | ~5 ms / ~100–300 ms (the embedding call dominates)                         | `pnpm cache:report` |
+| Tokens per real job           | ~18.6K (Researcher ~4.8K, ~6.4K per Analyst+Critic draft)                  | Langfuse traces     |
+| Gateway under a 100-job burst | `POST /jobs` p50 19 ms, p99 ~170 ms                                        | `pnpm load:test`    |
+| Throughput, fake 1 s LLM      | limiter-bound 3.07 jobs/s; concurrency-bound 3.99 (Little's law: 4.00)     | `pnpm load:test`    |
+| Report quality, prompt v1     | grounded 0.95, coverage 1.00, citations 1.00 (11 of 15 cases, preliminary) | `pnpm eval:report`  |

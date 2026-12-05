@@ -7,36 +7,22 @@ import type { KeywordMode } from "./keyword-search.js";
 import { reciprocalRankFusion } from "./rrf.js";
 import { searchByEmbedding } from "./vector-search.js";
 
-/*
- * Phase 6.5: hybrid search = vector search + keyword search, merged with RRF.
- *
- *   question ─┬─► vector top-N  (meaning: paraphrases, synonyms)  ─┐
- *             └─► keyword top-N (exact terms: names, acronyms)    ─┴─► RRF ─► top k
- *
- * Each side fetches N CANDIDATES (more than k): a chunk at #8 in both lists
- * can fuse above a chunk at #1 in one, but only if both lists went that deep.
- */
-
 export interface HybridHit extends ChunkHit {
-  /** RRF score: higher = better. */
   score: number;
-  /** 1-based rank in each list, null if that search didn't return it. */
+  // 1-based rank in each list, null if that side didn't return it
   vectorRank: number | null;
   keywordRank: number | null;
-  /** Cosine distance, when the vector side returned this chunk. */
   distance: number | null;
 }
 
 export interface HybridSearchOptions extends SearchOptions {
-  /** How deep each side searches before fusing (≥ k). */
+  // per-side depth before fusing; a chunk at #8 in both lists can beat #1 in only one
   candidates?: number;
-  /** How the keyword side matches words (see KeywordMode). Default "all". */
   keywordMode?: KeywordMode;
 }
 
 export const HYBRID_DEFAULTS = { candidates: 20 } as const;
 
-/** One embedding call + two queries (run in parallel). */
 export async function searchHybrid(
   db: Database,
   embedder: Embedder,
@@ -49,7 +35,6 @@ export async function searchHybrid(
   return searchHybridWithEmbedding(db, query, vector, embedder.model, options);
 }
 
-/** For a query vector you already have (one embedQueries call for many questions). */
 export async function searchHybridWithEmbedding(
   db: Database,
   query: string,
@@ -79,7 +64,6 @@ export async function searchHybridWithEmbedding(
     }));
 }
 
-/** Drops the side-specific fields (distance / textRank) from whichever list the item came from. */
 function pickChunk(h: ChunkHit): ChunkHit {
   const { chunkId, sourceId, chunkIndex, headingPath, content, tokenCount, url, title } = h;
   return { chunkId, sourceId, chunkIndex, headingPath, content, tokenCount, url, title };

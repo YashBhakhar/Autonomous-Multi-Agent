@@ -7,7 +7,6 @@ const styles: Record<JobStatus, string> = {
   failed: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
 };
 
-/** No hooks, no "use client": usable from Server AND Client Components. */
 export function StatusBadge({ status }: { status: JobStatus }) {
   return (
     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${styles[status]}`}>

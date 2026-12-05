@@ -20,24 +20,14 @@ export { embeddingTitle, ingestDocument } from "./store.js";
 export type { IngestOptions, IngestResult } from "./store.js";
 
 export interface FetchedSource extends ExtractedDocument {
-  /** Redirect hops that were followed (each one passed the SSRF checks). */
   redirects: string[];
 }
 
-/**
- * Phase 6.1 in one call: a user-supplied URL → clean text + content_hash.
- * Throws FetchSourceError (with `code` and `retryable`) on any rejection.
- * Storing it is ingestDocument's job (6.3); ingestUrl below does both.
- */
 export async function fetchSource(url: string, options?: SafeFetchOptions): Promise<FetchedSource> {
   const page = await safeFetch(url, options);
   return { ...extractDocument(page), redirects: page.redirects };
 }
 
-/**
- * Phase 6.1 + 6.2 + 6.3: URL → safe fetch → text → chunks → embeddings → Postgres.
- * Ingesting the same content twice adds nothing (see ingestDocument).
- */
 export async function ingestUrl(
   db: Database,
   embedder: Embedder,

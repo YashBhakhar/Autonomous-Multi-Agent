@@ -1,9 +1,5 @@
-/**
- * The useful part of Groq's 429 text: which limit, the numbers, and when to
- * come back ("...on tokens per day (TPD): Limit 200000, Used 199870,
- * Requested 3011. Please try again in 21m40s..."). Drops the organization id.
- * Falls back to the start of the message when it isn't in that shape.
- */
+// groq 429 text: "...on tokens per day (TPD): Limit 200000, Used 199870, Requested 3011. Please try again in 21m40s..."
+// keep the limit, numbers and retry time, drop the org id
 export function quotaHint(message: string): string {
   const limit = /on (tokens per \w+ \(\w+\)|requests per \w+ \(\w+\))/.exec(message)?.[1];
   const numbers = /Limit \d+, Used \d+, Requested \d+/.exec(message)?.[0];

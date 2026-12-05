@@ -31,9 +31,9 @@ describe("invokeStructured", () => {
     expect(out.tags).toHaveLength(2);
     expect(model.prompts).toHaveLength(2);
     const repair = model.prompts[1]!;
-    expect(repair).toContain("Describe a cat."); // original question is kept
-    expect(repair).toContain('"pets"'); // shows its previous answer
-    expect(repair).toMatch(/- tags: .*>=2/); // and the exact problem, with its path
+    expect(repair).toContain("Describe a cat.");
+    expect(repair).toContain('"pets"');
+    expect(repair).toMatch(/- tags: .*>=2/);
   });
 
   it("gives up after one repair with a StructuredOutputError", async () => {
@@ -43,7 +43,7 @@ describe("invokeStructured", () => {
     await expect(call).rejects.toBeInstanceOf(StructuredOutputError);
     await expect(call).rejects.toMatchObject({ schemaName: "Thing", attempts: 2 });
     await expect(call).rejects.toThrow(/tags:/);
-    expect(model.prompts).toHaveLength(2); // never a third call
+    expect(model.prompts).toHaveLength(2);
   });
 
   it("treats a non-JSON answer as invalid and repairs it", async () => {
@@ -52,7 +52,7 @@ describe("invokeStructured", () => {
       JSON.parse(valid),
     );
     expect(model.prompts[1]).toContain("no JSON object");
-    expect(model.prompts[1]).toContain("Sure! Cats are great."); // raw text shown back
+    expect(model.prompts[1]).toContain("Sure! Cats are great.");
   });
 
   it("accepts JSON wrapped in a ```json fence without a repair", async () => {
@@ -98,7 +98,7 @@ describe("invokeStructured", () => {
         onUsage: (u) => void usage.push(u),
       });
       await expect(call).rejects.toBeInstanceOf(StructuredOutputError);
-      expect(usage).toHaveLength(2); // the tokens were spent, so they are counted
+      expect(usage).toHaveLength(2);
     });
 
     it("awaits onUsage before continuing, so a slow DB write isn't lost", async () => {
@@ -128,8 +128,8 @@ describe("invokeStructured", () => {
       expect(out).toEqual(JSON.parse(valid));
       expect(model.prompts).toHaveLength(2);
       const repair = model.prompts[1]!;
-      expect(repair).toContain("x".repeat(50)); // the rejected answer is shown back
-      expect(repair).toMatch(/- title: .*<=300/); // with OUR exact problems
+      expect(repair).toContain("x".repeat(50));
+      expect(repair).toMatch(/- title: .*<=300/);
       expect(repair).toMatch(/- tags: .*>=2/);
     });
 
@@ -187,7 +187,7 @@ describe("invokeStructured", () => {
 
   describe("timeoutMs (Phase 5.5)", () => {
     it("aborts a call that takes longer, with a TimeoutError", async () => {
-      // FakeListChatModel's sleep option makes each reply take 500 ms.
+      // sleep makes each reply take 500 ms
       const model = new ScriptedModel({ responses: [valid], sleep: 500 });
       const call = invokeStructured(model, Schema, prompt, { name: "Thing", timeoutMs: 50 });
       await expect(call).rejects.toMatchObject({ name: "TimeoutError" });

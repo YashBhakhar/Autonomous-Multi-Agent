@@ -28,7 +28,6 @@ describe("citedChunkIds", () => {
   });
 
   it("is empty for a report whose findings cite an id it has no citation for", () => {
-    // ReportSchema rejects it, so nothing is looked up from a broken report.
     expect(citedChunkIds({ ...report, citations: [citation(44)] })).toEqual([]);
   });
 });

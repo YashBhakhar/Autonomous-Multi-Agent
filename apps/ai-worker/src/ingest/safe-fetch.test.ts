@@ -11,7 +11,6 @@ import type { FetchSourceErrorCode } from "./errors.js";
 import { safeFetch } from "./safe-fetch.js";
 import type { SafeFetchOptions } from "./safe-fetch.js";
 
-/** Expects `promise` to reject with a FetchSourceError of this code. */
 async function expectCode(promise: Promise<unknown>, code: FetchSourceErrorCode) {
   const err = await promise.then(
     () => undefined,
@@ -22,12 +21,7 @@ async function expectCode(promise: Promise<unknown>, code: FetchSourceErrorCode)
   return err as FetchSourceError;
 }
 
-/*
- * Fake DNS answers for a few made-up names (".test" is reserved for testing,
- * RFC 2606): real DNS can't be made to return "no such name" or "one public
- * and one private address" on demand, and must not be relied on in a unit
- * test. Every other name ("localhost") still goes to the real lookup.
- */
+// fake dns for .test names only; everything else (localhost) uses the real lookup
 const fakeDns = vi.hoisted(() => new Map<string, LookupAddress[] | "ENOTFOUND">());
 vi.mock("node:dns", async (importOriginal) => {
   const dns = await importOriginal<typeof Dns>();
@@ -45,14 +39,10 @@ vi.mock("node:dns", async (importOriginal) => {
   return { ...dns, lookup };
 });
 fakeDns.set("no-such-host.test", "ENOTFOUND");
-// DNS rebinding's cousin: one harmless answer next to an internal one. The
-// socket may pick either (Happy Eyeballs), so ANY blocked address refuses all.
 fakeDns.set("mixed.test", [
   { address: "93.184.215.14", family: 4 },
   { address: "10.0.0.7", family: 4 },
 ]);
-
-// --- With the REAL policy: nothing ever connects ----------------------------------
 
 describe("safeFetch with the default policy", () => {
   it.each([
@@ -65,12 +55,12 @@ describe("safeFetch with the default policy", () => {
   });
 
   it.each([
-    "http://169.254.169.254/latest/meta-data/", // AWS/GCP/Azure metadata
-    "http://127.0.0.1:5433/", // our own Postgres
-    "http://[::1]:6379/", // IPv6 loopback, Redis
-    "http://2130706433/", // 127.0.0.1 written as a decimal number
-    "http://0x7f.1/", // 127.0.0.1 in hex shorthand
-    "http://[::ffff:127.0.0.1]/", // IPv4-mapped IPv6
+    "http://169.254.169.254/latest/meta-data/",
+    "http://127.0.0.1:5433/",
+    "http://[::1]:6379/",
+    "http://2130706433/", // 127.0.0.1 as decimal
+    "http://0x7f.1/", // 127.0.0.1 hex shorthand
+    "http://[::ffff:127.0.0.1]/",
     "http://10.0.0.1/",
     "http://192.168.1.1/",
   ])("rejects the IP literal in %s", async (url) => {
@@ -79,7 +69,6 @@ describe("safeFetch with the default policy", () => {
   });
 
   it("rejects a HOSTNAME that resolves to loopback (checked at DNS-lookup time)", async () => {
-    // "localhost" is not an IP literal, so this goes through guardedLookup.
     const err = await expectCode(safeFetch("http://localhost:5432/"), "blocked_address");
     expect(err.message).toMatch(/localhost resolves to/);
   });
@@ -99,11 +88,7 @@ describe("safeFetch with the default policy", () => {
   });
 });
 
-// --- Against a local test server ------------------------------------------------
-// The server listens on 127.0.0.1, which the real policy (rightly) blocks.
-// So these tests use a policy that allows EXACTLY 127.0.0.1 and nothing else
-// private: a redirect to 127.0.0.2 or "localhost" (which may also give ::1)
-// must still be refused.
+// the test server is on 127.0.0.1, so allow exactly that address and nothing else private
 
 const allowTestServer = (ip: string) => ip !== "127.0.0.1" && isBlockedAddress(ip);
 
@@ -129,11 +114,11 @@ beforeAll(async () => {
   routes.set("/plain", (_req, res) => {
     res.writeHead(200, { "content-type": "text/plain" }).end("just text");
   });
-  // /hop/N redirects to /hop/N-1 ... /hop/0 = the page.
+  // /hop/N redirects down to /hop/0
   for (let n = 0; n <= 5; n++) {
     routes.set(`/hop/${n}`, (_req, res) => {
       if (n === 0) return res.writeHead(200, { "content-type": "text/html" }).end(html);
-      res.writeHead(302, { location: `/hop/${n - 1}` }).end(); // relative Location
+      res.writeHead(302, { location: `/hop/${n - 1}` }).end();
     });
   }
   routes.set("/to-metadata", (_req, res) => {
@@ -160,7 +145,6 @@ beforeAll(async () => {
       .end("x".repeat(2000));
   });
   routes.set("/big-chunked", (_req, res) => {
-    // No Content-Length: the size is only known by counting.
     res.writeHead(200, { "content-type": "text/plain" });
     for (let i = 0; i < 20; i++) res.write("x".repeat(100));
     res.end();
@@ -170,7 +154,7 @@ beforeAll(async () => {
     res.end(gzipSync("compressed hello"));
   });
   routes.set("/gzip-bomb", (_req, res) => {
-    // ~2 KB on the wire, 2 MB once decompressed.
+    // ~2 KB on the wire, 2 MB decompressed
     const bomb = gzipSync(Buffer.alloc(2 * 1024 * 1024, "a"));
     res.writeHead(200, {
       "content-type": "text/plain",
@@ -184,7 +168,7 @@ beforeAll(async () => {
   });
   routes.set("/slow-body", (_req, res) => {
     res.writeHead(200, { "content-type": "text/plain" });
-    res.write("first part..."); // ...and the rest never comes
+    res.write("first part...");
   });
   routes.set("/503", (_req, res) => res.writeHead(503).end());
   routes.set("/redirect-no-location", (_req, res) => res.writeHead(302).end());
@@ -201,7 +185,6 @@ beforeAll(async () => {
     res.end(brotliCompressSync("brotli hello"));
   });
   routes.set("/zstd", (_req, res) => {
-    // An encoding we don't decode: refuse it, never hand on unreadable bytes.
     res.writeHead(200, { "content-type": "text/plain", "content-encoding": "zstd" });
     res.end("(pretend zstd bytes)");
   });
@@ -246,7 +229,7 @@ describe("safeFetch against a local server", () => {
   it.each([
     ["/to-metadata", "blocked_address"],
     ["/to-other-loopback", "blocked_address"],
-    ["/to-localhost", "blocked_address"], // hostname: caught by the DNS-lookup check
+    ["/to-localhost", "blocked_address"],
     ["/to-file", "blocked_protocol"],
   ] as const)("checks every hop: %s → %s", async (path, code) => {
     await expectCode(safeFetch(`${base}${path}`, opts()), code);
@@ -289,8 +272,6 @@ describe("safeFetch against a local server", () => {
     expect([unavailable.status, unavailable.retryable]).toEqual([503, true]);
   });
 
-  // --- Added in 10.1: the branches the coverage report showed untested ---
-
   it.each(["/redirect-no-location", "/redirect-garbage"])(
     "refuses a broken redirect: %s",
     async (path) => {
@@ -321,7 +302,6 @@ describe("safeFetch against a local server", () => {
   });
 
   it("marks connection refused as retryable (the server may come back)", async () => {
-    // A port that was free a moment ago: nothing listens there now.
     const spare = createServer();
     await new Promise<void>((resolve) => spare.listen(0, "127.0.0.1", resolve));
     const { port } = spare.address() as AddressInfo;

@@ -4,8 +4,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { createLogger, jobLogFields, loggerOptions, withLogContext } from "./logging.js";
 import { traceJob } from "./tracing.js";
 
-// A registered provider = an active-span context manager, as in the worker
-// with tracing on (spans go nowhere: no processor).
+// a registered provider gives an active-span context manager (no processor, spans go nowhere)
 const provider = new NodeTracerProvider();
 provider.register();
 afterAll(() => provider.shutdown());
@@ -13,7 +12,6 @@ afterAll(() => provider.shutdown());
 const JOB_ID = "9929b233-1b17-4344-b3be-2b5d3cd5b3a4";
 const TRACE_ID = "9929b2331b174344b3be2b5d3cd5b3a4";
 
-/** A logger that writes JSON lines into an array instead of stdout. */
 function captured(level: "info" | "debug" = "info") {
   const lines: Record<string, unknown>[] = [];
   const log = createLogger({
@@ -35,7 +33,7 @@ describe("structured log lines", () => {
       msg: "step started",
     });
     expect(lines[0]!.time).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
-    expect(lines[0]).not.toHaveProperty("pid"); // the platform adds host/pid, not us
+    expect(lines[0]).not.toHaveProperty("pid");
   });
 
   it("carry jobId and its traceId inside a job's log context, across awaits", async () => {
@@ -70,9 +68,7 @@ describe("structured log lines", () => {
 
   it("take traceId from the active OpenTelemetry span when there is one", async () => {
     const { log, lines } = captured();
-    // traceJob's span has the job's trace id: the line agrees with Langfuse.
     await traceJob(JOB_ID, { name: "t" }, async () => log.info("inside traceJob"));
-    // Any other span: its own trace id wins over nothing.
     trace.getTracer("t").startActiveSpan("other", (span) => {
       log.info("inside another span");
       span.end();

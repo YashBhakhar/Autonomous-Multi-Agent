@@ -47,7 +47,6 @@ describe("ratio", () => {
 });
 
 describe("buildStats", () => {
-  // As node-postgres returns them: counts and sums as strings, dates as Dates.
   const overview = {
     generated_at: new Date("2026-11-25T10:00:00Z"),
     total: "10",
@@ -75,7 +74,6 @@ describe("buildStats", () => {
     const stats = buildStats({ days: 7, overview, steps: [], usage: [], failures: [] });
     expect(stats.generatedAt).toBe("2026-11-25T10:00:00.000Z");
     expect(stats.jobs.oldestInProgressAt).toBe("2026-11-17T08:00:00.000Z");
-    // 3 hits of 8 lookups: bypassed and untracked jobs didn't look.
     expect(stats.cache.hitRate).toBe(3 / 8);
     expect(stats.tokens).toEqual({
       prompt: 30000,
@@ -84,7 +82,6 @@ describe("buildStats", () => {
       saved: 12000,
       savedShare: 12000 / 48000,
     });
-    // 1 failure of 5 finished runs (cache hits can't fail: not counted).
     expect(stats.failures.rate).toBe(0.2);
     expect(stats.latency).toEqual({
       queueP50Ms: 120.5,
@@ -112,7 +109,7 @@ describe("buildStats", () => {
       ],
       usage: [
         { step: "critic", tokens: "9000" },
-        { step: "analyst", tokens: "500" }, // its only pass failed: tokens, no duration
+        { step: "analyst", tokens: "500" }, // failed pass: tokens but no duration
       ],
       failures: [],
     });
@@ -139,13 +136,7 @@ describe("buildStats", () => {
     expect(JSON.stringify(stats)).not.toContain("NaN");
   });
 
-  /*
-   * CONTRACT test (10.1): the web client runs StatsSchema.parse() on this
-   * response, and a parse error is a crashed /stats page. TypeScript can't
-   * catch a mismatch: the schema adds runtime rules the type doesn't have
-   * (rates within 0..1, whole non-negative counts, nullable vs absent).
-   * So every shape buildStats produces must pass the schema the page uses.
-   */
+  // the schema has runtime rules the type can't express, and a parse failure breaks the /stats page
   it("produces what the web client's StatsSchema accepts, full or empty", () => {
     const full = buildStats({
       days: 7,
@@ -166,7 +157,7 @@ describe("buildStats", () => {
     for (const stats of [full, empty]) {
       const parsed = StatsSchema.safeParse(stats);
       expect(parsed.error?.issues ?? []).toEqual([]);
-      expect(parsed.data).toEqual(stats); // nothing stripped or rewritten
+      expect(parsed.data).toEqual(stats);
     }
   });
 });

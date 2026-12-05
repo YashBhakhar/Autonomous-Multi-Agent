@@ -1,9 +1,4 @@
-/**
- * Phase 7.6: resuming the research graph from LangGraph's checkpoints.
- * MemorySaver is LangGraph's in-memory checkpointer: same interface as the
- * PostgresSaver the worker uses, so the resume logic is tested without a DB.
- * (The real crash, a killed process + Postgres, is `pnpm verify:checkpoint`.)
- */
+// MemorySaver has the same interface as the worker's PostgresSaver, so resume is tested without a db
 import { MemorySaver } from "@langchain/langgraph";
 import type { Critique, Report } from "@repo/shared-types";
 import { describe, expect, it } from "vitest";
@@ -15,7 +10,7 @@ const report = (n: number) => ({ summary: `draft ${n}` }) as unknown as Report;
 const critique = (pass: boolean) =>
   ({ pass, checks: { cited: true, grounded: pass, complete: true }, feedback: [] }) as Critique;
 
-/** Fake nodes that count their calls; `crashAt` makes analyst #n throw ONCE. */
+// `crashAt` makes analyst call #n throw once
 function nodes({ crashAt, passAt }: { crashAt: number; passAt: number }) {
   const calls = { researcher: 0, analyst: 0, critic: 0 };
   let crashed = false;
@@ -58,8 +53,6 @@ describe("LangGraph checkpointing (7.6)", () => {
 
     await expect(graph.invoke({ query: "q" }, config)).rejects.toThrow(/analyst #1/);
 
-    // What the next worker sees: the researcher's output is saved, and the
-    // next node to run is the analyst.
     const saved = await graph.getState(config);
     expect(saved.createdAt).toBeDefined();
     expect(saved.next).toEqual(["analyst"]);
@@ -84,7 +77,7 @@ describe("LangGraph checkpointing (7.6)", () => {
 
     const final = await graph.invoke(null, config);
     expect(calls).toEqual({ researcher: 1, analyst: 3, critic: 2 });
-    // The reviews reducer did NOT double-append draft 1's review on the resume.
+    // the reviews reducer must not re-append draft 1's review on resume
     expect(final.reviews.map((r) => r.iteration)).toEqual([1, 2]);
   });
 

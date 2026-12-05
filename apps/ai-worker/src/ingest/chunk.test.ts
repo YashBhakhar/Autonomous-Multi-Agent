@@ -2,15 +2,9 @@ import { describe, expect, it } from "vitest";
 import { chunkText, estimateTokens } from "./chunk.js";
 import type { TextChunk } from "./chunk.js";
 
-/**
- * Numbered sentences make order and overlap checkable: each chunk's sentence
- * numbers must be consecutive, the next chunk must continue where this one
- * ended (repeating a few = overlap), and together they must cover everything.
- */
 const sentence = (n: number) =>
   `Sentence ${String(n).padStart(3, "0")} explains one small fact about message queues.`;
 
-/** `count` sentences, grouped into paragraphs of `perParagraph`. */
 function numberedText(count: number, perParagraph = 5, first = 1): string {
   const paragraphs: string[] = [];
   for (let start = first; start < first + count; start += perParagraph) {
@@ -24,13 +18,11 @@ function numberedText(count: number, perParagraph = 5, first = 1): string {
 const numbers = (chunk: TextChunk) =>
   [...chunk.content.matchAll(/Sentence (\d{3})/g)].map((m) => Number(m[1]));
 
-/** Sentences in the shared region between two consecutive chunks. */
 function overlapOf(a: TextChunk, b: TextChunk): number[] {
   const inA = new Set(numbers(a));
   return numbers(b).filter((n) => inA.has(n));
 }
 
-/** The invariants every chunking must satisfy. */
 function expectValidChunks(chunks: TextChunk[], chunkTokens: number) {
   chunks.forEach((c, i) => {
     expect(c.index).toBe(i);
@@ -76,8 +68,8 @@ describe("chunkText", () => {
       for (let i = 1; i < chunks.length; i++) {
         const prevLast = numbers(chunks[i - 1]!).at(-1)!;
         const first = numbers(chunks[i]!)[0]!;
-        expect(first).toBeLessThanOrEqual(prevLast + 1); // no gap
-        expect(first).toBeGreaterThan(numbers(chunks[i - 1]!)[0]!); // and moving forward
+        expect(first).toBeLessThanOrEqual(prevLast + 1);
+        expect(first).toBeGreaterThan(numbers(chunks[i - 1]!)[0]!);
       }
     });
 
@@ -86,8 +78,7 @@ describe("chunkText", () => {
         const [prev, next] = [chunks[i - 1]!, chunks[i]!];
         const shared = overlapOf(prev, next);
         expect(shared.length).toBeGreaterThan(0);
-        // The overlap is a prefix of the next chunk AND a suffix of the previous
-        // one (it may span a paragraph break, so compare ignoring whitespace).
+        // overlap can span a paragraph break, so compare ignoring whitespace
         const flat = (s: string) => s.replace(/\s+/g, " ");
         const sharedText = shared.map(sentence).join(" ");
         expect(flat(next.content).startsWith(sharedText)).toBe(true);
@@ -98,22 +89,20 @@ describe("chunkText", () => {
   });
 
   it("still overlaps when paragraphs are bigger than the overlap budget (real prose)", () => {
-    // 15 sentences per paragraph ≈ 260 tokens: no WHOLE paragraph fits in 100
-    // tokens of overlap, so the overlap must come from the last sentences.
+    // ~260-token paragraphs, so overlap has to come from the last sentences
     const text = numberedText(200, 15);
     const chunks = chunkText(text, { chunkTokens: 800, overlapTokens: 100 });
     expectValidChunks(chunks, 800);
     for (let i = 1; i < chunks.length; i++) {
       const shared = overlapOf(chunks[i - 1]!, chunks[i]!);
       expect(shared.length).toBeGreaterThan(0);
-      expect(chunks[i]!.content).toMatch(/^Sentence \d{3}/); // starts at a sentence
+      expect(chunks[i]!.content).toMatch(/^Sentence \d{3}/);
       expect(estimateTokens(shared.map(sentence).join(" "))).toBeLessThanOrEqual(100);
     }
   });
 
   it("keeps the overlap when the next paragraph almost fills a chunk on its own", () => {
-    // 13 sentences ≈ 193 tokens per paragraph, chunks of 200: the 25-token
-    // overlap + a whole paragraph would not fit, so the paragraph must be cut.
+    // ~193-token paragraphs: overlap + a whole paragraph won't fit in 200
     const text = numberedText(78, 13);
     expect(estimateTokens(text.split("\n\n")[0]!)).toBeGreaterThan(200 - 25);
     const chunks = chunkText(text, { chunkTokens: 200, overlapTokens: 25 });
@@ -135,7 +124,6 @@ describe("chunkText", () => {
   });
 
   it("prefers paragraph boundaries: small paragraphs are never cut", () => {
-    // 10 paragraphs of ~150 tokens: each chunk should hold whole paragraphs.
     const text = numberedText(80, 8);
     const paragraphs = text.split("\n\n");
     const chunks = chunkText(text, { chunkTokens: 400, overlapTokens: 0 });
@@ -145,7 +133,7 @@ describe("chunkText", () => {
   });
 
   it("splits a paragraph larger than a chunk at sentence ends, not mid-sentence", () => {
-    const text = numberedText(60, 60); // ONE paragraph, ~1000 tokens
+    const text = numberedText(60, 60); // one paragraph, ~1000 tokens
     const chunks = chunkText(text, { chunkTokens: 200, overlapTokens: 30 });
     expect(chunks.length).toBeGreaterThan(4);
     expectValidChunks(chunks, 200);
@@ -156,7 +144,7 @@ describe("chunkText", () => {
   });
 
   it("hard-splits text with no boundaries at all (a long token), still within budget", () => {
-    const blob = "x".repeat(5_000); // ~1250 tokens, no spaces or newlines
+    const blob = "x".repeat(5_000);
     const chunks = chunkText(blob, { chunkTokens: 300, overlapTokens: 0 });
     expectValidChunks(chunks, 300);
     expect(chunks.map((c) => c.content).join("")).toBe(blob);
@@ -202,12 +190,12 @@ describe("chunkText: headings as metadata", () => {
     expect(chunks.map((c) => [c.content, c.headingPath])).toEqual([
       ["Intro before any heading.", []],
       ["Overview text.", ["Overview"]],
-      // "## Types" has no text of its own: no chunk, but it stays in the path.
+      // "## Types" has no body, so no chunk, but stays in the path
       ["Basic text.", ["Types", "Basic"]],
-      ["Blind text.", ["Types", "Blind"]], // a sibling REPLACES Basic
+      ["Blind text.", ["Types", "Blind"]],
       ["Timing text.", ["Types", "Blind", "Timing"]],
-      ["Prevention text.", ["Prevention"]], // back up two levels
-      ["Appendix text.", ["Appendix"]], // a higher level resets everything
+      ["Prevention text.", ["Prevention"]],
+      ["Appendix text.", ["Appendix"]],
     ]);
   });
 
@@ -223,7 +211,7 @@ describe("chunkText: headings as metadata", () => {
       const inSecond = ns.every((n) => n >= 101);
       expect(inFirst || inSecond).toBe(true);
       expect(c.headingPath).toEqual([inFirst ? "First" : "Second"]);
-      expect(c.content).not.toMatch(/^#/m); // heading lines are metadata, not content
+      expect(c.content).not.toMatch(/^#/m);
     }
     const boundary = result.findIndex((c) => c.headingPath[0] === "Second");
     expect(overlapOf(result[boundary - 1]!, result[boundary]!)).toEqual([]);
@@ -251,23 +239,14 @@ describe("chunkText: headings as metadata", () => {
   });
 });
 
-/*
- * Regression tests (10.1): the smallest inputs fast-check found for two bugs
- * (chunk.property.test.ts), pinned so they're checked on every run, whatever
- * the random seed. Tiny sizes make them small; at 800/100 the same thing
- * happened more rarely.
- */
+// minimal inputs fast-check found, pinned so they run regardless of seed
 describe("chunkText regressions found by property tests", () => {
   it("doesn't close a chunk on blanks alone (it duplicated the previous chunk's end)", () => {
-    // The two spaces after "w1xa" become a " " piece. It counted as new
-    // content, so a chunk of just the overlap was emitted: [..., "w1xa", ...].
     const chunks = chunkText("w0x; w1xa  w2xaa ", { chunkTokens: 4, overlapTokens: 2 });
     expect(chunks.map((c) => c.content)).toEqual(["w0x; w1xa", "w2xaa"]);
   });
 
   it("never carries a whole chunk as overlap (it made that chunk redundant)", () => {
-    // "w2x," was smaller than the overlap budget, so the next chunk started
-    // with all of it: ["w2x,", "w2x, w3xaa"], the first inside the second.
     const chunks = chunkText("w0x w1xa  w2x, w3xaa ", { chunkTokens: 5, overlapTokens: 2 });
     expect(chunks.map((c) => c.content)).toEqual(["w0x w1xa", "w2x,", "w3xaa"]);
     const again = chunkText("w0xa  w1xa w2xa, ", { chunkTokens: 4, overlapTokens: 2 });

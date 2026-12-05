@@ -10,17 +10,14 @@ import { isBlockedAddress } from "./address-policy.js";
 import type { AddressPolicy } from "./address-policy.js";
 import { FetchSourceError } from "./errors.js";
 
-/** The limits from the blueprint. Each one stops a different abuse (see below). */
 export const FETCH_LIMITS = {
-  /** Whole fetch: DNS + connect + every redirect hop + body. A slow server can't pin a worker. */
+  // whole fetch: dns, connect, every redirect hop and the body
   timeoutMs: 10_000,
-  /** Decompressed body size. A 2 GB "page" (or a gzip bomb) can't fill the worker's memory. */
+  // decompressed, so a gzip bomb is caught too
   maxBytes: 5 * 1024 * 1024,
-  /** Each hop is a new URL to check; an endless redirect loop can't run forever. */
   maxRedirects: 3,
 } as const;
 
-/** Media types we can extract text from. Everything else (PDF, images, JSON, video) is refused. */
 export const ALLOWED_MEDIA_TYPES = ["text/html", "text/plain"] as const;
 export type AllowedMediaType = (typeof ALLOWED_MEDIA_TYPES)[number];
 
@@ -32,39 +29,23 @@ export interface SafeFetchOptions {
   timeoutMs?: number;
   maxBytes?: number;
   maxRedirects?: number;
-  /** Which IPs are off-limits. Tests swap this to allow their 127.0.0.1 server. */
+  // tests swap this to allow their 127.0.0.1 server
   isBlocked?: AddressPolicy;
 }
 
 export interface FetchedPage {
-  /** The URL the caller asked for. */
   requestedUrl: string;
-  /** The URL the body actually came from, after redirects. */
   finalUrl: string;
-  /** Every redirect target, in order (empty when there were none). */
   redirects: string[];
   status: number;
   mediaType: AllowedMediaType;
-  /** The `charset` parameter of Content-Type, if the server sent one. */
   charset: string | undefined;
-  /** Raw (decompressed) bytes. Decoding is the extractor's job: HTML can declare its charset in a <meta> tag. */
+  // not decoded here: html can declare its charset in a <meta> tag
   body: Buffer;
 }
 
-/**
- * Fetches a user-supplied URL WITHOUT letting the user reach internal systems.
- *
- * Checks, on EVERY hop (the first URL and each redirect target):
- *  1. protocol is http/https (no file:, ftp:, gopher:, data:...);
- *  2. the host's IP is public: an IP literal is checked here, a hostname is
- *     checked inside the socket's DNS lookup (see guardedLookup);
- * then, on the final response:
- *  3. 2xx status, an allowed media type, and the size cap while streaming.
- *
- * Redirects are followed by hand (never automatically), because an automatic
- * redirect would skip checks 1 and 2 for the new URL: a public page that
- * answers `302 Location: http://169.254.169.254/` is the classic SSRF bypass.
- */
+// redirects are followed by hand so every hop gets the protocol/address checks,
+// otherwise a public page could 302 to http://169.254.169.254/
 export async function safeFetch(
   input: string,
   options: SafeFetchOptions = {},
@@ -74,7 +55,6 @@ export async function safeFetch(
   const maxRedirects = options.maxRedirects ?? FETCH_LIMITS.maxRedirects;
   const isBlocked = options.isBlocked ?? isBlockedAddress;
 
-  // One deadline for the whole fetch, shared by every hop and the body read.
   const signal = AbortSignal.timeout(timeoutMs);
   const redirects: string[] = [];
   let url = parseUrl(input);
@@ -85,7 +65,7 @@ export async function safeFetch(
     const status = res.statusCode ?? 0;
 
     if (REDIRECT_STATUSES.has(status)) {
-      res.resume(); // discard the redirect's body so the socket is released
+      res.resume(); // drain so the socket is released
       const location = res.headers.location;
       if (!location) {
         throw new FetchSourceError("bad_redirect", `${status} without a Location header`, false);
@@ -97,14 +77,13 @@ export async function safeFetch(
           false,
         );
       }
-      url = parseUrl(location, url); // a relative Location resolves against the current URL
+      url = parseUrl(location, url);
       redirects.push(url.href);
-      continue; // back to the top: the new URL gets the full set of checks
+      continue;
     }
 
     if (status < 200 || status >= 300) {
       res.resume();
-      // 5xx and 429 may work later; 4xx (404, 403...) will not.
       const retryable = status >= 500 || status === 429;
       throw new FetchSourceError(
         "http_status",
@@ -124,8 +103,7 @@ export async function safeFetch(
       );
     }
 
-    // Cheap early reject when the server is honest about the size. It may not
-    // be (or may send no Content-Length at all), so readCapped counts too.
+    // early reject only; content-length can lie, readCapped enforces the real cap
     const declared = Number(res.headers["content-length"]);
     const encoding = (res.headers["content-encoding"] ?? "identity").toLowerCase();
     if (encoding === "identity" && Number.isFinite(declared) && declared > maxBytes) {
@@ -138,12 +116,9 @@ export async function safeFetch(
   }
 }
 
-// --- Checks ------------------------------------------------------------------
-
 function parseUrl(value: string, base?: URL): URL {
   try {
-    // WHATWG URL normalises the host: "2130706433", "0x7f.1" and "127.1" all
-    // become "127.0.0.1", so the IP check below sees the real address.
+    // URL normalises "2130706433", "0x7f.1", "127.1" to 127.0.0.1 before the ip check
     return new URL(value, base);
   } catch {
     throw new FetchSourceError(
@@ -154,7 +129,6 @@ function parseUrl(value: string, base?: URL): URL {
   }
 }
 
-/** Checks 1 and 2 (for IP literals). Throws if the URL may not be fetched. */
 function assertAllowedUrl(url: URL, isBlocked: AddressPolicy): void {
   if (!ALLOWED_PROTOCOLS.has(url.protocol)) {
     throw new FetchSourceError(
@@ -163,24 +137,15 @@ function assertAllowedUrl(url: URL, isBlocked: AddressPolicy): void {
       false,
     );
   }
-  // URL keeps IPv6 hosts in brackets: "[::1]".
+  // ipv6 hosts come bracketed: [::1]
   const host = url.hostname.replace(/^\[(.*)\]$/, "$1");
-  // An IP literal never goes through DNS, so the socket's lookup hook is never
-  // called for it: check it here instead.
+  // ip literals skip dns, so guardedLookup never sees them
   if (isIP(host) !== 0 && isBlocked(host)) throw blockedAddress(host);
 }
 
-/**
- * Check 2 for hostnames, done INSIDE the connection's DNS lookup.
- *
- * Why not "dns.lookup() first, then fetch()"? Because fetch would look the
- * name up AGAIN, and an attacker's DNS server can answer a public IP the
- * first time and 127.0.0.1 the second (DNS rebinding, TTL = 0). Here the
- * addresses we check are exactly the ones the socket connects to.
- *
- * If ANY returned address is blocked, the whole name is refused: the socket
- * may pick any of them (Happy Eyeballs tries IPv4 and IPv6 in parallel).
- */
+// checked inside the socket's own lookup to defeat dns rebinding (a separate
+// lookup-then-fetch would resolve twice). refuse if any address is blocked,
+// since happy eyeballs may connect to any of them.
 function guardedLookup(isBlocked: AddressPolicy): LookupFunction {
   return (hostname, options, callback) => {
     dnsLookup(hostname, { ...options, all: true }, (err, addresses) => {
@@ -199,7 +164,6 @@ function parseContentType(header: string | undefined): {
   mediaType: string;
   charset: string | undefined;
 } {
-  // "text/html; charset=UTF-8" → mediaType "text/html", charset "utf-8"
   const [type = "", ...params] = (header ?? "").split(";");
   const charsetParam = params
     .map((p) => p.trim().split("="))
@@ -215,9 +179,6 @@ function isAllowedMediaType(type: string): type is AllowedMediaType {
   return (ALLOWED_MEDIA_TYPES as readonly string[]).includes(type);
 }
 
-// --- Transport -----------------------------------------------------------------
-
-/** One GET, no automatic redirects. Resolves when the response headers arrive. */
 function request(
   url: URL,
   signal: AbortSignal,
@@ -235,11 +196,9 @@ function request(
           accept: "text/html,text/plain;q=0.9",
           "accept-encoding": "gzip, deflate, br",
         },
-        signal, // the shared deadline aborts the socket wherever it is
+        signal,
         lookup: guardedLookup(isBlocked),
-        // A fresh connection per request: no pooled socket from an earlier
-        // lookup is reused. (HTTPS still verifies the certificate against
-        // the HOSTNAME, because we pass the URL, not an IP.)
+        // no pooled sockets, so every connection goes through guardedLookup
         agent: false,
       },
       resolve,
@@ -249,11 +208,6 @@ function request(
   });
 }
 
-/**
- * Reads the body, decompressing it if needed, and stops as soon as it is
- * bigger than `maxBytes`. The DECOMPRESSED size is what counts: 5 MB of gzip
- * can expand to gigabytes (a "zip bomb").
- */
 async function readCapped(
   res: IncomingMessage,
   encoding: string,
@@ -300,14 +254,11 @@ function decompress(res: IncomingMessage, encoding: string): Readable {
       res.destroy();
       throw new FetchSourceError("unsupported_content_type", `Content-Encoding ${encoding}`, false);
   }
-  // pipe() does not forward errors: an aborted response must fail the inflater too.
+  // pipe() doesn't forward errors
   res.on("error", (err) => inflater.destroy(err));
   return res.pipe(inflater);
 }
 
-// --- Errors --------------------------------------------------------------------
-
-/** `hostname` is given when the IP came from DNS, so the message shows both. */
 function blockedAddress(ip: string, hostname?: string): FetchSourceError {
   const subject = hostname ? `${hostname} resolves to ${ip}, which is` : `${ip} is`;
   return new FetchSourceError("blocked_address", `${subject} a private/internal address`, false);
@@ -317,7 +268,6 @@ function tooLarge(maxBytes: number): FetchSourceError {
   return new FetchSourceError("too_large", `Body is larger than ${maxBytes} bytes`, false);
 }
 
-/** Maps a transport error to a FetchSourceError, keeping ours as they are. */
 function toFetchError(err: unknown, signal: AbortSignal, timeoutMs: number): FetchSourceError {
   if (err instanceof FetchSourceError) return err;
   if (signal.aborted) {
@@ -325,8 +275,6 @@ function toFetchError(err: unknown, signal: AbortSignal, timeoutMs: number): Fet
   }
   const code = (err as NodeJS.ErrnoException).code;
   const message = err instanceof Error ? err.message : String(err);
-  // The name doesn't exist: retrying won't create it.
   if (code === "ENOTFOUND") return new FetchSourceError("network", message, false);
-  // Connection refused/reset, TLS hiccups...: often transient.
   return new FetchSourceError("network", message, true);
 }

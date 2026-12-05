@@ -4,45 +4,24 @@ import type { Database } from "@repo/db";
 import type { Job, Queue } from "bullmq";
 import { and, isNull, lt, sql } from "drizzle-orm";
 
-/*
- * HOUSEKEEPING (Phase 8.2), as a BullMQ JOB SCHEDULER on its own queue.
- *
- * A job scheduler (BullMQ ≥ 5.16; it replaces the older "repeatable jobs")
- * is a recipe stored in Redis: "every N ms, add this job". Whichever worker
- * is running picks each one up, so:
- *  - no cron daemon and no setInterval: a setInterval would run in EVERY
- *    worker process (3 workers = 3 sweeps), and stop when that process dies;
- *  - `upsertJobScheduler(id, ...)` is idempotent: every worker calls it at
- *    startup, and there is still ONE schedule (keyed by the id). Changing the
- *    interval and restarting updates it in place;
- *  - each run is an ordinary job: retried on failure, its return value kept,
- *    and visible in Bull Board (the "maintenance" queue).
- */
+// a bullmq job scheduler rather than setInterval, which would run in every worker
+// process. upsert by id is idempotent: every worker calls it, there's still one schedule.
 
 export const SWEEP_JOB = "sweep";
 export const SWEEP_SCHEDULER_ID = "cache-and-checkpoint-sweep";
 
-/** A pending semantic-cache row older than this belongs to a job that never got cached. */
+// pending rows older than this belong to jobs that never got cached
 const PENDING_MAX_AGE = "1 day";
-/** Failed jobs keep their LangGraph checkpoints this long, for a manual retry (7.6). */
+// failed jobs keep their checkpoints this long for a manual retry
 const FAILED_CHECKPOINT_RETENTION = "7 days";
-/** At most this many checkpoint threads per run: a big backlog drains over several runs. */
 const CHECKPOINT_BATCH = 100;
 
-/** What one sweep did. Returned by the job, so Bull Board shows it. */
 export interface SweepResult {
-  /** Semantic-cache rows past their expiry. */
   expiredCacheRows: number;
-  /** Pending rows whose job never activated them (failed, unverified, demo). */
   abandonedCacheRows: number;
-  /** LangGraph threads deleted (or found, in a dry run). */
   checkpointThreads: number;
 }
 
-/**
- * Deletes semantic-cache rows that can never be served again. (The EXACT
- * cache needs no sweep: Redis deletes expired keys by itself.)
- */
 export async function sweepQueryCache(db: Database) {
   const expired = await db
     .delete(queryCache)
@@ -60,16 +39,8 @@ export async function sweepQueryCache(db: Database) {
   return { expiredCacheRows: expired.length, abandonedCacheRows: abandoned.length };
 }
 
-/**
- * The 7.6 carry-over: LangGraph's tables (schema `langgraph`) have no foreign
- * key to `jobs`, so nothing deletes a thread's saved states except us. A
- * thread is stale when its job:
- *  - no longer exists (deleted), or
- *  - completed (the processor deletes it after the commit; a crash in
- *    between leaves it behind), or
- *  - failed more than 7 days ago (kept until then for a manual retry).
- * Queued and running jobs are never touched: their state is how they resume.
- */
+// langgraph's tables have no fk to jobs, so nothing else deletes stale threads.
+// queued and running jobs are never touched: their checkpoints are how they resume.
 export async function findStaleCheckpointThreads(db: Database): Promise<string[]> {
   const rows = await db.execute<{ thread_id: string }>(sql`
     SELECT DISTINCT c.thread_id
@@ -82,7 +53,6 @@ export async function findStaleCheckpointThreads(db: Database): Promise<string[]
   return rows.rows.map((r) => r.thread_id);
 }
 
-/** Deletes stale threads through LangGraph's own API (its tables are its business). */
 export async function sweepCheckpoints(
   db: Database,
   checkpointer: BaseCheckpointSaver,
@@ -93,7 +63,6 @@ export async function sweepCheckpoints(
   return threads.length;
 }
 
-/** The maintenance queue's processor. One job name for now: the sweep. */
 export function createMaintenanceProcessor(db: Database, checkpointer: BaseCheckpointSaver) {
   return async (job: Job): Promise<SweepResult> => {
     if (job.name !== SWEEP_JOB) throw new Error(`Unknown maintenance job "${job.name}"`);
@@ -103,11 +72,7 @@ export function createMaintenanceProcessor(db: Database, checkpointer: BaseCheck
   };
 }
 
-/**
- * Creates or updates the schedule. Safe to call from every worker at every
- * start (upsert by id). `every` counts from when the schedule was created,
- * and the first sweep is added right away, so a restart doesn't wait an hour.
- */
+// the first sweep is added right away, so a restart doesn't wait a full interval
 export async function scheduleMaintenance(queue: Queue, everyMs: number): Promise<void> {
   await queue.upsertJobScheduler(
     SWEEP_SCHEDULER_ID,
@@ -115,7 +80,6 @@ export async function scheduleMaintenance(queue: Queue, everyMs: number): Promis
     {
       name: SWEEP_JOB,
       data: {},
-      // Keep a day of history in Redis (24 hourly runs), not every run forever.
       opts: { removeOnComplete: 24, removeOnFail: 50, attempts: 3 },
     },
   );

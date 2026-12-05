@@ -27,7 +27,7 @@ describe("limiterViolation (BullMQ's fixed window)", () => {
   });
 
   it("accepts 2 × max inside one duration when it spans a window edge", () => {
-    // 3 at the END of window 1 and 3 at the START of window 2: 6 starts within
+    // 3 at the end of window 1 and 3 at the start of window 2: 6 starts within
     // 200 ms, which a sliding-window check would wrongly flag.
     const starts = [0, 900, 950, 1000, 1050, 1100];
     expect(limiterViolation(starts, 3, second, 0)).toBeNull();

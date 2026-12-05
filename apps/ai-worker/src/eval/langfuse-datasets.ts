@@ -1,19 +1,5 @@
-/**
- * Phase 10.3: the few Langfuse public-API calls an eval run needs, with
- * plain fetch (Basic auth: public key = user, secret key = password).
- *
- *   dataset        a named set of test inputs ("research-report-eval")
- *   dataset item   one input + its expected properties (one ReportCase)
- *   run item       links an item to the TRACE that ran it, under a run name
- *                  ("analyst-v1-…"). Langfuse v4 calls a run an experiment.
- *   score          a named number on a trace (grounded = 0.8)
- * In the Langfuse UI: Datasets → research-report-eval → runs, side by side.
- *
- * Only WRITE endpoints are used. Probed 2026-12-01: these POSTs still exist,
- * while Langfuse Cloud removed the old GET /scores and GET /dataset-run-items
- * on 2026-11-16 (now GET /v3/scores and /experiment-items, and reads may lag
- * minutes). So the local results JSON is the source of truth for comparing.
- */
+// write endpoints only: langfuse cloud removed GET /scores and /dataset-run-items,
+// so the local results json is the source of truth
 export interface LangfuseKeys {
   baseUrl: string;
   publicKey: string;
@@ -39,12 +25,11 @@ export class LangfuseDatasets {
     return text ? (JSON.parse(text) as unknown) : null;
   }
 
-  /** Creates the dataset, or updates its description if it exists (an upsert by name). */
   ensureDataset(name: string, description: string): Promise<unknown> {
     return this.post("/datasets", { name, description });
   }
 
-  /** Upserts by `id`: re-running doesn't duplicate items, and an edit replaces them. */
+  // upserts by id, so re-running doesn't duplicate items
   upsertItem(item: {
     datasetName: string;
     id: string;
@@ -55,7 +40,6 @@ export class LangfuseDatasets {
     return this.post("/dataset-items", item);
   }
 
-  /** Records that `traceId` ran `datasetItemId` in run `runName`. */
   linkRun(link: {
     runName: string;
     runDescription?: string;
@@ -66,10 +50,7 @@ export class LangfuseDatasets {
     return this.post("/dataset-run-items", link);
   }
 
-  /**
-   * Upserts by id (trace + name): posting again UPDATES the score instead of
-   * adding a second one, so re-graded runs (rescoreRun) can be re-synced.
-   */
+  // id is trace + name, so posting again updates the score instead of adding a second one
   score(score: {
     traceId: string;
     name: string;

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { gatewayEnvSchema } from "./env.js";
 
-// Parsing only; nothing connects to these.
 const core = {
   DATABASE_URL: "postgres://user:pass@localhost:5433/db",
   REDIS_URL: "redis://localhost:6379",

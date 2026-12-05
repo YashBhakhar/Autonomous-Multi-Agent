@@ -1,19 +1,4 @@
-/**
- * Phase 6.3 "Done when": ingesting the same URL twice doesn't add new chunks.
- *
- *   pnpm verify:ingest                      # default article
- *   pnpm verify:ingest <article-url>        # your own
- *   pnpm verify:ingest <url> --fresh        # delete that page's source first, re-embed it
- *
- * 1. RACE (no API call): two ingests of the same synthetic document at the
- *    same moment, with a fake embedder. Exactly one may create it.
- * 2. REAL: ingest the URL twice with Gemini. The 2nd run must make no
- *    embedding call and add no chunk. Then checks the stored rows.
- *
- * Costs ONE Gemini batchEmbedContents call per 100 chunks, and only when the
- * page isn't stored yet (0 calls on a re-run). The real source is KEPT:
- * Phase 6.4 searches it. The synthetic one from step 1 is deleted.
- */
+// pnpm verify:ingest [article-url] [--fresh]
 import { createHash } from "node:crypto";
 import { createEmbedder } from "@repo/ai-core";
 import type { Embedder } from "@repo/ai-core";
@@ -48,8 +33,6 @@ try {
 console.log(failures === 0 ? "\nPASS: Phase 6.3" : `\n${failures} check(s) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
 
-// --- 1. two ingests of the same content at once ----------------------------------
-
 async function raceCheck() {
   console.log("1. Race: the same document ingested twice AT ONCE (fake embedder, no API call)");
   const text = `## Race\n\nSynthetic document for verify:ingest, ${new Date().toISOString()}.`;
@@ -61,8 +44,7 @@ async function raceCheck() {
     text,
     contentHash: createHash("sha256").update(text).digest("hex"),
   };
-  // Slow on purpose: both runs pass the "already stored?" check before
-  // either one inserts, so only the UNIQUE index can stop a duplicate.
+  // slow on purpose so both runs pass the hash check and only the unique index can stop a duplicate
   const slowFake: Embedder = {
     model: "fake",
     embedDocuments: async (docs) => {
@@ -89,11 +71,9 @@ async function raceCheck() {
       .where(eq(chunks.sourceId, results[0]!.sourceId));
     check(row!.n === 1, `the chunk was stored once (${row!.n} row)`);
   } finally {
-    await db.delete(sources).where(eq(sources.contentHash, doc.contentHash)); // chunks cascade
+    await db.delete(sources).where(eq(sources.contentHash, doc.contentHash));
   }
 }
-
-// --- 2. the real thing, twice --------------------------------------------------
 
 async function realCheck() {
   console.log(`\n2. Real: ${url}, ingested twice with Gemini`);
@@ -129,7 +109,6 @@ async function realCheck() {
   await checkRows(first.result.sourceId, first.result.chunkCount);
 }
 
-/** What actually landed in Postgres for this source. */
 async function checkRows(sourceId: string, expected: number) {
   const [stats] = await db
     .select({
@@ -175,14 +154,12 @@ async function checkRows(sourceId: string, expected: number) {
   }
 }
 
-// --- helpers -------------------------------------------------------------------
-
 function countingEmbedder(inner: Embedder): Embedder & { calls: number } {
   const wrapped = {
     model: inner.model,
     calls: 0,
     embedDocuments: async (docs: Parameters<Embedder["embedDocuments"]>[0]) => {
-      wrapped.calls += Math.ceil(docs.length / 100); // = HTTP requests made (batches of 100)
+      wrapped.calls += Math.ceil(docs.length / 100); // one request per batch of 100
       return inner.embedDocuments(docs);
     },
     embedQuery: (text: string) => {

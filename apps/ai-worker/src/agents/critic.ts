@@ -1,21 +1,3 @@
-/**
- * Phase 7.4: the CRITIC agent, a LangGraph node, and the end of the loop.
- *
- *   draft ──► cited?    code: every point cites a chunk from the notes (free)
- *         ──► grounded? LLM: is every claim backed by the notes it cites?
- *         ──► complete? LLM: does it answer the request, and name the gaps?
- *         ──► Critique { pass, checks, feedback[] }
- *
- * The graph's conditional edge (routeAfterCritic) sends a failed draft back to
- * the Analyst with the feedback, at most MAX_DRAFTS drafts in all. When the
- * loop ends, chooseFinal picks the draft to store: the last one that passed,
- * or else the best one, flagged "unverified".
- *
- * The Critic judges the report against the NOTES, as the Analyst saw them. It
- * does not re-read the chunks: whether a note matches its chunk is the
- * Researcher's job, and checking it here would mean ~3k more tokens per pass
- * (measured as "faithfulness" in the Phase 8 eval instead).
- */
 import { invokeStructured } from "@repo/ai-core";
 import type { LlmUsage, getChatModel } from "@repo/ai-core";
 import { CritiqueDraftSchema, ReportSchema } from "@repo/shared-types";
@@ -34,19 +16,12 @@ import { DATA_REMINDER, asData } from "./untrusted.js";
 
 type ChatModel = ReturnType<typeof getChatModel>;
 
-/**
- * The cap on the loop: at most 3 drafts (2 revisions) per job. Worst case
- * per job: researcher 2 calls + 3 × (analyst + critic) = 8 LLM calls.
- * Defined in shared-types (9.2) so the web timeline can say "draft 2 of up
- * to 3"; re-exported here, where the graph has always imported it from.
- */
+// worst case 8 llm calls per job: researcher 2 + 3 drafts × (analyst + critic)
 export { MAX_DRAFTS } from "@repo/shared-types";
 
 export interface CriticDeps {
   model: ChatModel;
-  /** Max time per LLM call (LLM_TIMEOUT_MS). */
   timeoutMs?: number;
-  /** Called with each LLM call's token usage (repairs included). */
   onUsage?: (usage: LlmUsage) => Promise<void>;
 }
 
@@ -83,8 +58,7 @@ export function createCritic({ model, timeoutMs, onUsage }: CriticDeps) {
 
     let judged: CritiqueDraft;
     if (notes.facts.length === 0) {
-      // A "nothing found" report: no claims to check, and its summary already
-      // lists the open questions. Nothing for an LLM to judge.
+      // nothing-found report: no claims to judge
       judged = { feedback: [], grounded: true, complete: true };
     } else {
       try {
@@ -106,12 +80,7 @@ export function createCritic({ model, timeoutMs, onUsage }: CriticDeps) {
 
 export type Critic = ReturnType<typeof createCritic>;
 
-/**
- * The "cited" check, in code: every point cites at least one chunk, and every
- * cited chunk is one the notes cite. (The Analyst's schema already enforces
- * this, so it should never fail: a failure means a bug, or a checkpoint
- * written by other code. It costs nothing to check.)
- */
+// the analyst's schema already enforces this, so a failure means a bug or a foreign checkpoint
 export function checkCitations(report: Report, notes: ResearchNotes): FeedbackItem[] {
   const noted = new Set(notes.facts.map((f) => f.chunkId));
   const problems: FeedbackItem[] = [];
@@ -134,7 +103,6 @@ export function checkCitations(report: Report, notes: ResearchNotes): FeedbackIt
   return problems;
 }
 
-/** Code's checks + the LLM's verdicts → the stored Critique. `pass` is computed here. */
 export function toCritique(citedProblems: FeedbackItem[], judged: CritiqueDraft): Critique {
   const checks = {
     cited: citedProblems.length === 0,
@@ -148,7 +116,6 @@ export function toCritique(citedProblems: FeedbackItem[], judged: CritiqueDraft)
   };
 }
 
-/** The draft, labelled the way the Critic must name parts of it ("keyFindings[1]"). */
 export function criticPrompt(
   query: string,
   plan: Summary,
@@ -171,13 +138,7 @@ export function criticPrompt(
   ].join("\n\n");
 }
 
-/**
- * The report to store, once the loop has ended:
- *  - the LAST draft that passed (verdict "passed"), or else
- *  - the draft that passed the most checks, the later one on a tie (it had
- *    more feedback to work from), with verdict "unverified" and the problems
- *    the Critic still saw, so the reader knows what to distrust.
- */
+// last passing draft, else the one passing the most checks (later wins ties), flagged unverified
 export function chooseFinal(reviews: ReviewEntry[]): Report {
   if (reviews.length === 0) {
     throw new UnrecoverableError("The research graph ended without a review");

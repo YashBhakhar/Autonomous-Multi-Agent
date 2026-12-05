@@ -10,21 +10,8 @@ import type { createDb } from "@repo/db";
 
 type Pool = ReturnType<typeof createDb>["pool"];
 
-/*
- * The building blocks of the integration tests (10.2): the real gateway as a
- * child process, a fake embedder, a clean slate between tests, and an SSE
- * client. The fake MODEL is ScriptedChatModel from @repo/ai-core/testing.
- */
-
-// --- Fake embeddings ------------------------------------------------------------
-
-/**
- * Deterministic 768-dim unit vectors from a hash of the text: the same text
- * always gives the same vector, and different texts different ones. No
- * meaning (similar questions are NOT close), which is fine here: the pipeline
- * needs vectors of the right shape, and the keyword half of hybrid search
- * finds the chunks by their words.
- */
+// deterministic but meaningless: similar questions aren't close vectors. fine here,
+// the keyword half of hybrid search finds the chunks by their words.
 export function createFakeEmbedder(): Embedder {
   const vector = (text: string): number[] => {
     let seed = 2166136261; // FNV-1a over the text, then a xorshift stream
@@ -46,26 +33,17 @@ export function createFakeEmbedder(): Embedder {
   };
 }
 
-// --- The gateway, as a real process ------------------------------------------------
-
 export interface RunningGateway {
   url: string;
-  /** Everything it printed: shown when a test fails. */
   output: () => string;
   stop(): Promise<void>;
 }
 
-/**
- * Starts the BUILT gateway (apps/api-gateway/dist/main.js, the same file
- * `pnpm dev:gateway` runs) on a free port, against the test database and
- * Redis index. Its environment is built here from scratch, NOT inherited: no
- * API key reaches it (so its semantic cache is off and nothing can call
- * Gemini), and it can't pick up the real DATABASE_URL by accident.
- */
+// runs the built gateway with an env built from scratch, not inherited: no api key
+// reaches it, and it can't pick up the real DATABASE_URL by accident
 export async function startGateway(env: {
   databaseUrl: string;
   redisUrl: string;
-  /** More gateway settings, e.g. JOBS_RATE_LIMIT (the 10.4 load test). */
   extra?: Record<string, string>;
 }): Promise<RunningGateway> {
   const port = await freePort();
@@ -73,7 +51,6 @@ export async function startGateway(env: {
   let output = "";
   const child: ChildProcess = spawn(process.execPath, ["--enable-source-maps", main], {
     env: {
-      // Only what Node needs to run on Windows/Linux, plus the gateway's config.
       PATH: process.env.PATH,
       SystemRoot: process.env.SystemRoot,
       TEMP: process.env.TEMP,
@@ -81,7 +58,7 @@ export async function startGateway(env: {
       DATABASE_URL: env.databaseUrl,
       REDIS_URL: env.redisUrl,
       GATEWAY_PORT: String(port),
-      NO_COLOR: "1", // readable output when a failing test prints it
+      NO_COLOR: "1",
       ...env.extra,
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -128,14 +105,7 @@ async function freePort(): Promise<number> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// --- A clean slate between tests ---------------------------------------------------
-
-/**
- * Empties every table (ours and LangGraph's checkpoints) and resets the id
- * sequences, so each test starts from nothing and ids are predictable (the
- * first chunk is id 1). One TRUNCATE for all tables: faster than DELETE, and
- * CASCADE handles the foreign keys. The migration bookkeeping tables are kept.
- */
+// restart identity so ids are predictable (the first chunk is id 1)
 export async function truncateAll(pool: Pool): Promise<void> {
   const { rows } = await pool.query<{ name: string }>(`
     SELECT format('%I.%I', schemaname, tablename) AS name
@@ -146,14 +116,7 @@ export async function truncateAll(pool: Pool): Promise<void> {
   await pool.query(`TRUNCATE ${rows.map((r) => r.name).join(", ")} RESTART IDENTITY CASCADE`);
 }
 
-// --- An SSE client ---------------------------------------------------------------------
-
-/**
- * Opens `GET /jobs/:id/stream` the way a browser's EventSource does and
- * collects every event until the SERVER ends the stream (it does after the
- * terminal event). Each `data:` line is validated with the same schema the
- * gateway publishes with. Heartbeat comments are ignored.
- */
+// reads until the server ends the stream, which it does after the terminal event
 export async function readEventStream(url: string, timeoutMs = 30_000): Promise<JobEventMessage[]> {
   const res = await fetch(url, {
     headers: { accept: "text/event-stream" },
@@ -169,7 +132,6 @@ export async function readEventStream(url: string, timeoutMs = 30_000): Promise<
   const decoder = new TextDecoder();
   for await (const chunk of res.body) {
     buffer += decoder.decode(chunk, { stream: true });
-    // Events are separated by a blank line.
     let end: number;
     while ((end = buffer.indexOf("\n\n")) !== -1) {
       const frame = buffer.slice(0, end);

@@ -1,28 +1,5 @@
-/**
- * Phase 6.6: a small retrieval eval. Which settings find the answers?
- *
- *   pnpm eval:retrieval              # uses the cache; 0 API calls after the first run
- *   pnpm eval:retrieval -- --refresh # re-fetch the article (new text → new embeddings)
- *
- * 10 questions (src/eval/eval-set.ts), each with a verbatim ANSWER PHRASE;
- * a hit = a top-5 chunk contains it. Graded the same way for every setting:
- *   - chunk size:   200/25, 800/100, 1500/200
- *   - corpus:       all chunks | without References etc. | + tiny chunks merged
- *   - method:       vector | keyword (AND / OR) | hybrid RRF (AND / OR)
- * Plus: a distance cutoff for off-topic questions, and a cross-check that
- * this harness reproduces the production search (searchHybridWithEmbedding).
- *
- * Settings are evaluated IN MEMORY (nothing is written to the database):
- * vector search = exact cosine over the vectors; keyword search = the same
- * Postgres to_tsvector / tsquery as production, run over the chunk texts.
- *
- * QUOTA: embeddings are cached in apps/ai-worker/.eval-cache/ by
- * (model, task, title, text). The first run embeds every distinct chunk of
- * every setting + the questions: a few batch calls. Re-runs: 0 calls.
- *
- * Exits non-zero only if the HARNESS is broken (answer phrase not in the
- * article, or the cross-check fails), never because a score is low.
- */
+// pnpm eval:retrieval [-- --refresh]
+// embeddings are cached in .eval-cache/; exits non-zero only if the harness itself is broken, not on low scores
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createEmbedder } from "@repo/ai-core";
@@ -41,7 +18,7 @@ import { reciprocalRankFusion, searchHybridWithEmbedding, tsqueryFor } from "./r
 import type { KeywordMode } from "./retrieval/index.js";
 
 const K = 5; // hit@5, MRR@5
-const CANDIDATES = 20; // per side before fusing, as in production (HYBRID_DEFAULTS)
+const CANDIDATES = 20; // per side before fusing, matches HYBRID_DEFAULTS
 const CACHE_DIR = new URL("../.eval-cache/", import.meta.url);
 
 const SIZES = [
@@ -75,7 +52,6 @@ try {
   const doc = await loadDocument(process.argv.includes("--refresh"));
   checkAnswersExist(doc);
 
-  // --- 1. chunk every setting, embed what isn't cached (one batch per 100) ---
   const corpora = SETTINGS.map((s) => ({ setting: s, chunks: buildCorpus(doc, s) }));
   const cache = await loadCache();
   const docKey = (c: EvalChunk) => key("doc", c.title ?? "", c.content);
@@ -106,7 +82,6 @@ try {
       `in ${embedder.calls} Gemini call(s) (the rest from the cache)\n`,
   );
 
-  // --- 2. rank every question, every setting, every method ---------------------
   type Row = {
     setting: CorpusSetting;
     chunks: EvalChunk[];
@@ -146,7 +121,6 @@ try {
     rows.push({ setting, chunks, ranks, ctx });
   }
 
-  // --- 3. report --------------------------------------------------------------
   const cell = (r: Row, m: Method) => {
     const s = score(r.ranks[m], K);
     return `${pct(s.hitAtK)} ${s.mrr.toFixed(2)}`;
@@ -208,9 +182,7 @@ console.log(
 );
 process.exit(harnessFailures === 0 ? 0 : 1);
 
-// --- search, in memory -------------------------------------------------------
-
-/** Chunk indexes, nearest first. Unit vectors: cosine similarity = dot product. */
+// unit vectors, so cosine similarity is just the dot product
 function vectorOrder(vectors: number[][], query: number[]): number[] {
   return vectors
     .map((v, i) => ({ i, sim: dot(v, query) }))
@@ -218,7 +190,6 @@ function vectorOrder(vectors: number[][], query: number[]): number[] {
     .map((x) => x.i);
 }
 
-/** The same tsvector/tsquery as production, over the setting's chunk texts. */
 async function keywordOrder(texts: string[], query: string, mode: KeywordMode): Promise<number[]> {
   const result = await db.execute(sql`
     SELECT (t.ord - 1)::int AS i
@@ -233,8 +204,6 @@ async function keywordOrder(texts: string[], query: string, mode: KeywordMode): 
 function fuse(a: number[], b: number[]): number[] {
   return reciprocalRankFusion([a, b], (i) => i).map((f) => f.item);
 }
-
-// --- C. distance cutoff ----------------------------------------------------------
 
 function cutoffAnalysis(
   vectors: number[][],
@@ -280,8 +249,6 @@ function cutoffAnalysis(
     );
   }
 }
-
-// --- E. the harness must reproduce production --------------------------------------
 
 async function crossCheck(
   doc: ExtractedDocument,
@@ -336,8 +303,6 @@ async function crossCheck(
   );
 }
 
-// --- setup and cache -----------------------------------------------------------
-
 async function loadDocument(refresh: boolean): Promise<ExtractedDocument> {
   const file = new URL("article.json", CACHE_DIR);
   if (!refresh) {
@@ -353,7 +318,6 @@ async function loadDocument(refresh: boolean): Promise<ExtractedDocument> {
   return doc;
 }
 
-/** The answer phrases were written from the article: each must still be in it. */
 function checkAnswersExist(doc: ExtractedDocument) {
   const text = normalise(doc.text);
   for (const q of EVAL_QUESTIONS) {
@@ -365,7 +329,6 @@ function checkAnswersExist(doc: ExtractedDocument) {
   if (harnessFailures > 0) throw new Error("eval set doesn't match the article");
 }
 
-/** Cache key: the model and everything that changes the vector. */
 function key(task: "doc" | "query", title: string, text: string): string {
   return createHash("sha256")
     .update([embedder.model, task, title, text].join("\u0000"))
@@ -388,8 +351,6 @@ async function saveCache(cache: Map<string, number[]>) {
   await mkdir(CACHE_DIR, { recursive: true });
   await writeFile(new URL("embeddings.json", CACHE_DIR), JSON.stringify(Object.fromEntries(cache)));
 }
-
-// --- small helpers ----------------------------------------------------------------
 
 function countCalls(inner: Embedder): Embedder & { calls: number } {
   const wrapped = {

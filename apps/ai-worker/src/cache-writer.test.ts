@@ -3,9 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 import { createCacheWriter } from "./cache-writer.js";
 import type { CacheCandidate } from "./cache-writer.js";
 
-// What may be cached (cacheSkipReason) is tested in @repo/shared-types. Here:
-// what the writer DOES with that decision. The semantic half (a Postgres
-// UPDATE) is checked live by the 8.2 end-to-end run, not mocked here.
 const report: Report = {
   summary: "x".repeat(40),
   keyFindings: [{ text: "RAG retrieves documents first.", citations: [1] }],

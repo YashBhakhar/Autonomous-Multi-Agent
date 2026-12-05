@@ -1,14 +1,4 @@
-/**
- * Phase 8.3: labelled question pairs for tuning the semantic cache.
- *
- * `same: true` means ONE report answers both: a hit is correct.
- * `same: false` means they deserve different reports: a hit would serve the
- * WRONG answer. The label is the one thing a person must decide; everything
- * else (similarity, the number guard, the sweep) is computed.
- *
- * Grow this list from real traffic: `pnpm cache:report` lists near-misses
- * (just below the threshold) and the closest misses; label them and add them here.
- */
+// labelled pairs for eval:cache; same = one report answers both questions
 export interface LabelledPair {
   a: string;
   b: string;
@@ -26,7 +16,7 @@ export interface LabelledPair {
 }
 
 export const CACHE_EVAL_PAIRS: LabelledPair[] = [
-  // --- SAME question (a hit is right) ------------------------------------
+  // same question
   {
     category: "paraphrase",
     same: true,
@@ -148,8 +138,7 @@ export const CACHE_EVAL_PAIRS: LabelledPair[] = [
     b: "What is retreival augmented generation?",
   },
 
-  // --- DIFFERENT question (a hit serves the wrong report) ------------------
-  // Another company / thing, no numbers: only the threshold protects these.
+  // different question
   {
     category: "entity",
     same: false,
@@ -193,7 +182,6 @@ export const CACHE_EVAL_PAIRS: LabelledPair[] = [
     a: "Inflation in the UK in 2022",
     b: "Inflation in the US in 2022",
   },
-  // Two products of ONE company (the 8.2 carry-over): names barely differ.
   {
     category: "product",
     same: false,
@@ -213,7 +201,6 @@ export const CACHE_EVAL_PAIRS: LabelledPair[] = [
     a: "Google Docs vs Google Sheets for project tracking",
     b: "Google Docs vs Google Slides for project tracking",
   },
-  // The opposite aspect or action.
   {
     category: "flip",
     same: false,
@@ -238,7 +225,6 @@ export const CACHE_EVAL_PAIRS: LabelledPair[] = [
     a: "How to install PostgreSQL on Ubuntu",
     b: "How to uninstall PostgreSQL on Ubuntu",
   },
-  // Narrower or wider scope: a general report doesn't answer the specific question.
   {
     category: "scope",
     same: false,
@@ -258,7 +244,6 @@ export const CACHE_EVAL_PAIRS: LabelledPair[] = [
     a: "EU AI Act requirements for startups",
     b: "EU AI Act requirements for large companies",
   },
-  // Another topic in the same area.
   {
     category: "topic",
     same: false,
@@ -271,7 +256,6 @@ export const CACHE_EVAL_PAIRS: LabelledPair[] = [
     a: "What is retrieval-augmented generation?",
     b: "What is fine-tuning?",
   },
-  // Numbers: the number guard's job.
   {
     category: "number",
     same: false,

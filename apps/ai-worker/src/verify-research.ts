@@ -1,20 +1,4 @@
-/**
- * Phase 7.2 "Done when": the Researcher's notes are schema-valid and every
- * fact cites a real chunk id.
- *
- *   pnpm verify:research                          # default question, whole corpus
- *   pnpm verify:research "<question>"             # your question, whole corpus
- *   pnpm verify:research "<question>" <url>       # ingest the page, search only it
- *
- * Runs the Researcher as a graph (START → researcher → END) for real: 2 Groq calls
- * (plan + notes, +1 per repair) and 1 Gemini embedding call for the queries,
- * plus the page's embeddings the first time a URL is ingested.
- * Writes nothing but that ingestion. Exits non-zero on any failed check.
- *
- * "Real chunk id" is checked twice, independently of the model:
- *  1. it is one of the chunks the Researcher was shown (ResearcherOutputSchema);
- *  2. a row with that id exists in `chunks` right now (a fresh SQL query).
- */
+// pnpm verify:research ["<question>"] [url]
 import { createEmbedder, getChatModel } from "@repo/ai-core";
 import type { LlmUsage } from "@repo/ai-core";
 import { loadEnv } from "@repo/config/env";
@@ -78,7 +62,6 @@ try {
   const tokens = usage.reduce((sum, u) => sum + u.inputTokens + u.outputTokens, 0);
   console.log(`\n${usage.length} LLM call(s), ${tokens} tokens, ${seconds}s\n`);
 
-  // --- Checks ---
   const parsed = ResearcherOutputSchema.safeParse({ plan, sourceId, evidence, notes });
   check(
     parsed.success,

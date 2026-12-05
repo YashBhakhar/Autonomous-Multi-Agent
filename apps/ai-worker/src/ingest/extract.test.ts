@@ -44,7 +44,6 @@ describe("extractDocument", () => {
     expect(doc.text).not.toContain("Subscribe now");
     expect(doc.text).not.toContain("Cookie settings");
     expect(doc.text).not.toContain("window.track");
-    // The page's script never ran (jsdom's runScripts is off):
     expect(doc.text).not.toContain("HACKED");
   });
 
@@ -86,7 +85,6 @@ describe("extractDocument", () => {
   });
 
   it("keeps short headings that sit in a wrapper with an 'edit' link (Wikipedia layout)", () => {
-    // Readability drops a <div> that is mostly link text: "Types[edit]" is.
     const wrapped = (tag: string, title: string) =>
       `<div class="mw-heading"><${tag}>${title}</${tag}><span>[<a href="/edit">edit</a>]</span></div>`;
     const wiki = article

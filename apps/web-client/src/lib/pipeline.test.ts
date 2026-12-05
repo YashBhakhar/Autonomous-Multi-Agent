@@ -9,7 +9,6 @@ const jobId = "3f1c2b8e-9a4d-4c6b-8f2e-1a2b3c4d5e6f";
 const at = "2026-11-24T10:00:00.000Z";
 const checks = { cited: true, grounded: false, complete: true };
 
-/** Folds events (ids 1, 2, …) into a timeline. */
 const fold = (events: JobEvent[]) =>
   events.reduce((t, event, i) => applyEvent(t, { id: i + 1, event }), emptyTimeline);
 
@@ -40,7 +39,6 @@ const verdict = (iteration: number, pass: boolean): JobEvent => ({
     : [{ criterion: "grounded", where: "finding 2", problem: "not in the notes", fix: "drop it" }],
 });
 
-/** "researcher:done analyst#1:pending …" — easy to read in a failure. */
 const shape = (rows: TimelineRow[]) =>
   rows
     .map((r) =>
@@ -71,7 +69,6 @@ describe("timelineRows", () => {
       started("critic", 1),
       done("critic", 1),
     ]);
-    // Done, but the verdict hasn't arrived: nothing more is certain.
     expect(shape(timelineRows(reviewing))).toBe("researcher#1:done analyst#1:done critic#1:done");
 
     const failedDraft = applyEvent(reviewing, { id: 7, event: verdict(1, false) });

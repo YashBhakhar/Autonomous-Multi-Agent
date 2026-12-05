@@ -1,28 +1,5 @@
-/**
- * Phase 10.3: the REPORT eval. Runs every case in report-cases.ts through
- * the Analyst + Critic with one prompt version, scores the reports, and saves
- * the run, so two versions can be compared (`pnpm eval:compare`).
- *
- *   pnpm eval:report --prompt v1                 → run "analyst-v1"
- *   pnpm eval:report --prompt v2 --run my-run    → a named run
- *   pnpm eval:report --prompt v1 --cases bard,retro
- *
- * LIVE LLM CALLS (Groq + Gemini): mind the free-tier quota.
- *
- * Holding everything else fixed: the Researcher runs ONCE per case and its
- * output (plan, evidence, notes) is frozen in eval-data/report/inputs/. Every
- * prompt version then starts from the SAME notes, so a score difference
- * comes from the Analyst prompt, not from a different search or different
- * notes (and the Researcher's ~5K tokens per case are spent once, not per
- * run). Delete an input file to re-run that case's Researcher.
- *
- * RESUMABLE: the run file is saved after every case, and finished cases are
- * skipped. If Groq's daily cap stops a run, run the same command tomorrow.
- * Pacing: a TokenPacer keeps each model under 8K tokens/minute (EVAL_TPM).
- *
- * Scores and traces also go to Langfuse (dataset "research-report-eval", one
- * run per prompt version) when LANGFUSE_* keys are set.
- */
+// researcher output is cached per case in eval-data/report/inputs so every prompt version starts from
+// the same notes (delete a file to re-run it). the run file is saved after each case, so runs resume.
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -58,13 +35,12 @@ import { quotaHint } from "./quota-hint.js";
 import { TokenPacer } from "./token-pacer.js";
 
 const DATASET = "research-report-eval";
-/** A different (smaller) model than the one being judged, with its own Groq quota. */
+// a different, smaller model with its own groq quota
 const JUDGE_MODEL = "openai/gpt-oss-20b";
 const DATA_DIR = new URL("../../eval-data/report/", import.meta.url);
 const INPUTS_DIR = new URL("inputs/", DATA_DIR);
 const RUNS_DIR = new URL("runs/", DATA_DIR);
 
-// --- Arguments ----------------------------------------------------------------------
 const { values: args } = parseArgs({
   args: process.argv.slice(2).filter((a) => a !== "--"), // pnpm passes a literal "--"
   options: {
@@ -86,20 +62,18 @@ const selected = args.cases ? new Set(args.cases.split(",")) : null;
 const cases = REPORT_CASES.filter((c) => !selected || selected.has(c.id));
 if (cases.length === 0) throw new Error(`no case matches --cases ${args.cases}`);
 
-// --- Set up -------------------------------------------------------------------------
 const env = loadEnv(workerEnvSchema);
 const tracing = initTracing(env);
 const { db, pool } = createDb(env.DATABASE_URL, { maxConnections: 2 });
 const chatModel = getChatModel({}, env);
-// The judge: deterministic-ish (temperature 0), little hidden reasoning, and
-// room for 11+ verdicts (its first live call was cut off at 2,048 tokens).
+// first live judge call got cut off at 2,048 tokens; 11+ verdicts need more room
 const judgeModel = getChatModel(
   { temperature: 0, maxTokens: 4_096, reasoningEffort: "low" },
   { ...env, GROQ_MODEL: JUDGE_MODEL },
 );
 const embedder = createEmbedder({ env });
 const tpm = Number(process.env.EVAL_TPM ?? 8_000);
-const pacer = new TokenPacer(tpm, 3_500); // the model under test (Groq counts per model)
+const pacer = new TokenPacer(tpm, 3_500); // groq counts tpm per model
 const judgePacer = new TokenPacer(tpm, 3_500);
 const langfuse =
   env.LANGFUSE_PUBLIC_KEY && env.LANGFUSE_SECRET_KEY
@@ -112,7 +86,6 @@ const langfuse =
 
 for (const dir of [INPUTS_DIR, RUNS_DIR]) mkdirSync(dir, { recursive: true });
 const runFile = new URL(`${runName}.json`, RUNS_DIR);
-// An existing run is re-graded with the current scorers (see rescoreRun).
 const run: RunResult = existsSync(runFile)
   ? rescoreRun(JSON.parse(readFileSync(runFile, "utf8")) as RunResult, REPORT_CASES)
   : {
@@ -134,7 +107,6 @@ const save = () => {
   writeFileSync(runFile, `${JSON.stringify(run, null, 2)}\n`);
 };
 
-/** Records a call's tokens, then waits until the next call fits in the minute. */
 function meter(target: { input: number; output: number }, which: TokenPacer) {
   return async (u: LlmUsage): Promise<void> => {
     target.input += u.inputTokens;
@@ -145,7 +117,6 @@ function meter(target: { input: number; output: number }, which: TokenPacer) {
   };
 }
 
-// --- The Researcher, once per case (frozen input) -------------------------------------
 interface FrozenInput {
   query: string;
   model: string;
@@ -163,7 +134,7 @@ async function researcherInput(testCase: ReportCase): Promise<ResearcherOutput> 
         `${testCase.id}: the case's query changed; delete ${file.pathname} to re-run its Researcher`,
       );
     }
-    return ResearcherOutputSchema.parse(frozen.output); // checked on the way back in
+    return ResearcherOutputSchema.parse(frozen.output);
   }
   const tokens = { input: 0, output: 0 };
   const onUsage = meter(tokens, pacer);
@@ -198,11 +169,6 @@ async function researcherInput(testCase: ReportCase): Promise<ResearcherOutput> 
   return output;
 }
 
-// --- One case: the agents, then the judge (each saved on its own) ------------------
-/**
- * Retries a phase on a 429 or a provider blip (as told by Retry-After, or 30 s),
- * at most 4 attempts. Other errors are thrown at once.
- */
 async function withRetries<T>(phase: () => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -217,7 +183,6 @@ async function withRetries<T>(phase: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Analyst + Critic on the frozen notes, in this case's own trace. */
 async function runAgents(testCase: ReportCase): Promise<CaseResult> {
   const input = await researcherInput(testCase);
   const tokens = { input: 0, output: 0 };
@@ -239,8 +204,7 @@ async function runAgents(testCase: ReportCase): Promise<CaseResult> {
       metadata: { runName, caseId: testCase.id, promptVersion },
     },
     async () => {
-      // The graph as in production, with the Researcher node replaying the
-      // frozen output instead of calling the model again.
+      // production graph, with the researcher node replaying the cached output
       const graph = buildResearchGraph({
         researcher: async () => input,
         analyst: createAnalyst({
@@ -270,7 +234,7 @@ async function runAgents(testCase: ReportCase): Promise<CaseResult> {
     report,
     scores: scoreCase(testCase, report, null),
     judged: null,
-    // Set to null by a successful judge (or when there is nothing to judge).
+    // cleared by a successful judge
     judgeError: findingsOf(report).length > 0 ? "not judged yet" : null,
     missed: missedTerms(report, testCase.mustMention),
     tokens,
@@ -281,10 +245,7 @@ async function runAgents(testCase: ReportCase): Promise<CaseResult> {
   };
 }
 
-/**
- * The judge, on the RAW passages each claim cites. Runs in the SAME trace as
- * the case (traceJob with the same id adds a root span to that trace).
- */
+// same id as the case, so the judge span lands in the case's trace
 async function judgeCase(testCase: ReportCase, result: CaseResult): Promise<void> {
   const tokens = { input: 0, output: 0 };
   const verdict = await traceJob(
@@ -311,7 +272,6 @@ async function judgeCase(testCase: ReportCase, result: CaseResult): Promise<void
   result.scores = scoreCase(testCase, result.report, verdict?.score ?? null);
 }
 
-/** Langfuse: link the trace to the dataset item under this run, and attach the scores. */
 async function report(
   testCase: ReportCase,
   result: CaseResult,
@@ -328,8 +288,7 @@ async function report(
         metadata: { promptVersion },
       });
     }
-    // Scores are upserts: re-sent for earlier cases too, so a scorer fix
-    // (rescoreRun) also reaches Langfuse.
+    // scores are upserts, so re-sending them pushes scorer fixes to langfuse too
     for (const name of SCORE_NAMES) {
       const value = result.scores[name];
       if (value !== null) await langfuse.score({ traceId: result.traceId, name, value });
@@ -339,14 +298,13 @@ async function report(
   }
 }
 
-/** The provider's daily quota is used up (toJobError makes a long 429 wait unrecoverable). */
+// toJobError turns a long 429 wait (daily cap) into a non-retryable error
 const isQuotaExhausted = (err: unknown) =>
   err instanceof Error &&
   /^LLM rate_limited 429/.test(err.message) &&
   !(err instanceof RetryableError);
 let stopped: string | undefined;
 
-// --- Main -------------------------------------------------------------------------------
 const fmt = (v: number | null) => (v === null ? "  -  " : v.toFixed(2).padStart(5));
 try {
   console.log(
@@ -379,13 +337,12 @@ try {
     }
     process.stdout.write(`  … ${testCase.id.padEnd(20)}`);
     if (!result) {
-      // Phase 1, the agents: saved at once, so a judge failure can't waste them.
+      // save the agents' output right away so a judge failure can't waste it
       try {
         result = await withRetries(() => runAgents(testCase));
       } catch (err) {
         if (!isQuotaExhausted(err)) throw err;
-        // Groq's DAILY token cap (200K/day on the free tier): nothing to retry
-        // today. Everything finished so far is saved; the same command resumes.
+        // groq's daily token cap: nothing to retry today, the same command resumes
         stopped = (err as Error).message;
         console.log(`
 
@@ -401,8 +358,7 @@ try {
       process.stdout.write(" [report from an earlier session, judging it]");
     }
     if (result.judgeError) {
-      // Phase 2, the judge. If it fails, the case stays "judge pending" and
-      // the next run of this command judges it again (no agent tokens).
+      // on failure the case stays judge-pending and the next run re-judges it without agent calls
       try {
         await withRetries(() => judgeCase(testCase, result!));
       } catch (err) {
@@ -440,6 +396,6 @@ try {
   );
   console.log(`saved: ${runFile.pathname}`);
 } finally {
-  await tracing.shutdown(); // flush the last spans
+  await tracing.shutdown();
   await pool.end();
 }

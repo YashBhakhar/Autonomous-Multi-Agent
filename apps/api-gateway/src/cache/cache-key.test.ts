@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { exactCacheKey } from "./cache-key.js";
 
-// The normalisers themselves are tested in @repo/shared-types (cache.test.ts).
 describe("exactCacheKey", () => {
   const url = "https://example.com/article";
 
@@ -22,8 +21,6 @@ describe("exactCacheKey", () => {
   });
 
   it("can't be faked by moving text between the query and the URL", () => {
-    // A query that imitates the JSON of a query + URL pair: JSON.stringify
-    // escapes its quotes, so it still hashes to a different key.
     expect(exactCacheKey({ query: "abc", url: "https://x.com/" })).not.toBe(
       exactCacheKey({ query: 'abc","https://x.com/' }),
     );

@@ -15,7 +15,6 @@ const report: Report = {
   keyFindings: [finding(40), finding(44, 40)],
   opportunities: [],
   risks: [finding(52)],
-  // The worker's order differs from the order of first use.
   citations: [citation(44), citation(52), citation(40), citation(99)],
 };
 

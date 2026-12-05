@@ -87,8 +87,7 @@ describe("scores", () => {
 });
 
 describe("typography (found in the first live run)", () => {
-  // Copied from the real report: U+202F narrow no-break space, U+2011
-  // non-breaking hyphen, U+2019 curly apostrophe.
+  // copied from the real report: U+202F narrow nbsp, U+2011 non-breaking hyphen, U+2019 curly apostrophe
   const live = "an estimated $100 billion drop in Google’s stock; large‑language model";
 
   it("matches terms across odd spaces, dashes and quotes", () => {
@@ -116,7 +115,7 @@ describe("typography (found in the first live run)", () => {
           query: bard.query,
           kind: "answerable",
           report: r,
-          // As the buggy scorer saved it: coverage 0.5, "100 billion" missed.
+          // as the buggy scorer saved it: coverage 0.5, "100 billion" missed
           scores: {
             quality: 0.83,
             grounded: 1,
@@ -311,7 +310,7 @@ describe("analyst prompt versions", () => {
     const sent: string[] = [];
     for (const promptVersion of [undefined, "v2"] as const) {
       const model = new ScriptedChatModel({ responses: [draft] });
-      // The ScriptedChatModel records the joined system + user text.
+      // ScriptedChatModel records the joined system + user text
       await createAnalyst({ model, ...(promptVersion ? { promptVersion } : {}) })(state);
       sent.push(model.prompts[0]!);
     }

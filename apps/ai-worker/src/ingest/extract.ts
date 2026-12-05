@@ -4,33 +4,20 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import { FetchSourceError } from "./errors.js";
 import type { FetchedPage } from "./safe-fetch.js";
 
-/** The clean text of one source, ready for chunking (6.2) and the `sources` row (6.3). */
 export interface ExtractedDocument {
-  /** Where the content came from, after redirects. Goes into `sources.url`. */
+  // after redirects
   url: string;
   title: string | null;
   byline: string | null;
   siteName: string | null;
-  /**
-   * The main content as plain text: one blank line between blocks, and
-   * headings kept as "## Heading" lines so the chunker (6.2) can carry the
-   * section title along with each chunk.
-   */
+  // headings kept as "## Heading" lines for the chunker
   text: string;
-  /** sha256 (hex) of `text`. Goes into `sources.content_hash`. */
   contentHash: string;
 }
 
-/** Block elements that end a paragraph in the extracted text. */
 const BLOCK_SELECTOR =
   "p, h1, h2, h3, h4, h5, h6, li, pre, blockquote, figcaption, dt, dd, tr, div, section, article, table, ul, ol";
 
-/**
- * Turns a fetched page into clean text.
- *  - text/html: Mozilla Readability (Firefox Reader View's algorithm) keeps
- *    the article and drops navigation, ads, cookie banners, footers...
- *  - text/plain: decoded as is.
- */
 export function extractDocument(page: FetchedPage): ExtractedDocument {
   const extracted =
     page.mediaType === "text/html"
@@ -45,13 +32,7 @@ export function extractDocument(page: FetchedPage): ExtractedDocument {
 }
 
 function extractHtml(page: FetchedPage) {
-  // jsdom here is a PARSER, not a browser. Its defaults matter for safety:
-  //  - runScripts is off: the page's <script> tags never execute;
-  //  - resources are not loaded: no <img>, <link>, <iframe> is fetched, so
-  //    the page can't make US send requests (that would be SSRF again).
-  // `url` only resolves relative links; nothing is fetched from it.
-  // Passing the raw bytes + contentType lets jsdom pick the charset from the
-  // header or, failing that, from <meta charset> in the page.
+  // keep jsdom's defaults: no scripts, no subresource loads (would be another ssrf path)
   const dom = new JSDOM(page.body, {
     url: page.finalUrl,
     contentType: page.charset ? `text/html; charset=${page.charset}` : "text/html",
@@ -60,8 +41,7 @@ function extractHtml(page: FetchedPage) {
   try {
     const doc = dom.window.document;
     unwrapHeadings(doc);
-    // Readability MUTATES the document it gets, and returns null when it
-    // can't find an article-like block (e.g. a short page or a link list).
+    // Readability mutates doc, and returns null on pages with no article-like block
     const article = new Readability(doc).parse();
     const root = doc.createElement("div");
     root.innerHTML = article?.content ?? doc.body?.innerHTML ?? "";
@@ -72,26 +52,15 @@ function extractHtml(page: FetchedPage) {
       text: htmlToText(root),
     };
   } finally {
-    dom.window.close(); // free the DOM now instead of waiting for the GC
+    dom.window.close();
   }
 }
 
-/** Text a heading wrapper may hold besides the heading: "[edit]", "#", "¶", "Copy link". */
+// room for "[edit]", "#", "¶", "Copy link" next to a heading
 const MAX_WRAPPER_EXTRA_CHARS = 20;
 
-/**
- * Lifts headings out of small wrapper <div>s, BEFORE Readability runs.
- *
- * Many sites wrap each heading with a link next to it:
- *   Wikipedia:  <div class="mw-heading"><h2>Overview</h2><span>[<a>edit</a>]</span></div>
- *   docs sites: <div class="heading"><h2>Install</h2><a href="#install">#</a></div>
- * Readability deletes a <div> whose text is mostly link text ("link
- * density"), and "Overview[edit]" is about a third link. So short headings
- * silently disappeared, and the chunker (6.2) lost its section titles.
- * Replacing the wrapper with the bare heading drops the link noise and keeps
- * the heading. Only wrappers with little extra text qualify, so a real
- * content block that merely starts with a heading is left alone.
- */
+// Readability drops link-dense divs, which takes out short headings wrapped
+// with an "[edit]" or "#" anchor (wikipedia, docs sites). must run before it.
 function unwrapHeadings(doc: Document): void {
   for (const heading of doc.querySelectorAll("h1, h2, h3, h4, h5, h6")) {
     const wrapper = heading.parentElement;
@@ -102,17 +71,9 @@ function unwrapHeadings(doc: Document): void {
   }
 }
 
-/**
- * HTML → text that keeps the structure the chunker needs. textContent alone
- * glues blocks together ("...end of para.Start of next"), so first mark
- * where blocks end, and turn headings into "## Heading".
- */
 function htmlToText(root: Element): string {
   const doc = root.ownerDocument;
-  // In HTML, a newline INSIDE a paragraph is just a space ("can abuse⏎
-  // functionality" renders on one line). Collapse it first, or the text would
-  // keep the page's source line-wrapping, and so would the hash. <pre> is the
-  // exception: there, whitespace is the content.
+  // collapse source line-wrapping (outside <pre>) so it doesn't leak into the text and hash
   const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     if (!node.parentElement?.closest("pre")) {
@@ -120,10 +81,7 @@ function htmlToText(root: Element): string {
     }
   }
   for (const br of root.querySelectorAll("br")) br.replaceWith(doc.createTextNode("\n"));
-  // Code blocks become Markdown fences. Code often has lines like
-  // "# version in filename" (shell/Python/YAML comments) that would otherwise
-  // look exactly like our "# Heading" lines; the chunker ignores headings
-  // inside a fence.
+  // fence code so "# comment" lines aren't read as headings by the chunker
   for (const pre of root.querySelectorAll("pre")) {
     pre.prepend(doc.createTextNode("\n```\n"));
     pre.append(doc.createTextNode("\n```\n"));
@@ -146,17 +104,13 @@ function decodeText(body: Buffer, charset: string | undefined): string {
   }
 }
 
-/**
- * Whitespace normalisation, so the hash depends on the CONTENT only:
- * the same article re-served with different indentation or line endings
- * gets the same content_hash.
- */
+// so content_hash ignores indentation and line endings
 export function normaliseText(text: string): string {
   return text
     .replace(/\r\n?/g, "\n")
-    .replace(/[^\S\n]+/g, " ") // any run of whitespace except newlines → one space
-    .replace(/ *\n */g, "\n") // no spaces at line starts/ends
-    .replace(/\n{3,}/g, "\n\n") // at most one blank line
+    .replace(/[^\S\n]+/g, " ") // whitespace except newlines
+    .replace(/ *\n */g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
 

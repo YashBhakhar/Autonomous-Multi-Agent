@@ -11,7 +11,6 @@ const fuse = (...lists: number[][]) =>
 
 describe("reciprocalRankFusion", () => {
   it("scores Σ 1/(60 + rank), computed by hand", () => {
-    // vector: 1, 2, 3   keyword: 3, 4
     const result = fuse([1, 2, 3], [3, 4]);
     expect(result.map((f) => f.item.id)).toEqual([3, 1, 2, 4]);
     expect(result[0]!.score).toBeCloseTo(1 / 63 + 1 / 61, 12); // in both lists
@@ -31,16 +30,14 @@ describe("reciprocalRankFusion", () => {
 
   it("uses k = 60 by default; a small k lets a single #1 dominate instead", () => {
     expect(RRF_K).toBe(60);
-    // 7 is #3 in both lists; 1 is #1 in the first only.
     const lists = [items(1, 8, 7), items(6, 5, 7)];
-    // k = 60: 2/63 = 0.032 > 1/61 = 0.016 → agreement wins.
+    // k = 60: 2/63 = 0.032 > 1/61 = 0.016, agreement wins
     expect(reciprocalRankFusion(lists, id)[0]!.item.id).toBe(7);
-    // k = 0 (plain 1/rank): 2/3 = 0.67 < 1/1 = 1 → the single #1 wins.
+    // k = 0 (plain 1/rank): 2/3 < 1, the single #1 wins
     expect(reciprocalRankFusion(lists, id, 0)[0]!.item.id).toBe(1);
   });
 
   it("breaks score ties by the better single rank, then by input order", () => {
-    // 2 and 4 are both rank 2 in one list: same score, same best rank → input order.
     const result = fuse([1, 2], [3, 4]);
     expect(result.map((f) => f.item.id)).toEqual([1, 3, 2, 4]);
   });

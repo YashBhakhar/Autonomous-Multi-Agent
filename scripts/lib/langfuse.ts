@@ -1,28 +1,19 @@
-/**
- * Shared by the verify:* scripts: find a job in Postgres, and read its trace
- * from Langfuse.
- *
- * Langfuse read API: GET /api/public/v2/observations (the v3
- * /api/public/traces endpoints were removed from Langfuse Cloud on
- * 2026-11-16). Ingestion is asynchronous, so a new trace can take ~10-60 s
- * to become readable: callers poll with `waitForObservations`.
- */
+// uses the v2 observations API; the v3 /api/public/traces endpoints were removed from Langfuse Cloud
 import pg from "pg";
 
-/** One row of GET /api/public/v2/observations (fields=core,basic,usage,io,model). */
 export interface Observation {
   id: string;
   traceId: string;
   projectId: string;
-  type: string; // SPAN | GENERATION | ...
+  type: string;
   name: string | null;
   parentObservationId: string | null;
   startTime: string;
   endTime: string | null;
   latency: number | null; // seconds
-  level: string; // DEFAULT | ERROR | ...
+  level: string;
   model: string | null;
-  input: string | null; // raw JSON string
+  input: string | null; // JSON string
   usageDetails: Record<string, number> | null;
 }
 
@@ -48,13 +39,7 @@ function authHeader(): string {
   return `Basic ${Buffer.from(`${pk}:${sk}`).toString("base64")}`;
 }
 
-/**
- * The job with `id`. Exits if no id was given or it doesn't exist.
- *
- * There is deliberately NO "newest job" fallback: in PowerShell, a failed
- * POST leaves `$r.jobId` empty, the argument silently disappears, and the
- * script would check some OLD job instead, which looks like a real failure.
- */
+// no "newest job" fallback on purpose: an empty $r.jobId after a failed POST would check an old job
 export async function findJob(databaseUrl: string, id: string | undefined): Promise<JobRow> {
   if (!id) {
     console.error("❌ No job id given. Usage: pnpm verify:<name> <jobId>");
@@ -84,13 +69,11 @@ export async function findJob(databaseUrl: string, id: string | undefined): Prom
   return job;
 }
 
-/** Same rule as jobTraceId() in @repo/ai-core: the UUID without dashes. */
+// must match jobTraceId() in @repo/ai-core
 export const traceIdOf = (jobId: string) => jobId.replaceAll("-", "").toLowerCase();
 
-/** All observations of the job's trace currently readable in Langfuse. */
 export async function fetchObservations(job: JobRow): Promise<Observation[]> {
-  // Observations are filtered by START time: from just before the job was
-  // created to just after it finished (or now, if it's still running).
+  // the API filters by start time, so bracket the job's lifetime
   const from = new Date(job.created_at.getTime() - 60_000);
   const to = new Date((job.finished_at?.getTime() ?? Date.now()) + 5 * 60_000);
   const all: Observation[] = [];
@@ -125,10 +108,7 @@ export async function fetchObservations(job: JobRow): Promise<Observation[]> {
   return all;
 }
 
-/**
- * Polls until `ready(observations)` is true or ~60 s pass, then returns what
- * Langfuse has. Ingestion is asynchronous and can arrive in parts.
- */
+// ingestion is async and can arrive in parts; polls for up to ~60s
 export async function waitForObservations(
   job: JobRow,
   ready: (obs: Observation[]) => boolean,

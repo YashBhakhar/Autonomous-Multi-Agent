@@ -1,21 +1,5 @@
-/**
- * Phase 8.2: index jobs that completed BEFORE the semantic cache existed.
- *
- *   pnpm cache:backfill [--dry-run]
- *
- * A new index starts empty: without this, a question answered this morning
- * can't be matched until someone asks it again and the job runs again. This
- * adds an ACTIVE query_cache row for every recent job that qualifies:
- *  - completed within the TTL (CACHE_TTL_SECONDS), and expires when the
- *    worker's entry would have: finished_at + TTL;
- *  - a report that may be cached (cacheSkipReason: Critic passed, has
- *    findings, not a demo run);
- *  - not itself a cache hit (a copy), and not indexed already;
- *  - one per exact key: the newest job for the same question wins.
- *
- * ONE embedding call for all of them (embedQueries batches up to 100).
- * --dry-run lists what it would index, with no API call and no write.
- */
+// pnpm cache:backfill [--dry-run]
+// adds query_cache rows for recent completed jobs that aren't indexed yet
 import { aiEnvShape, createEmbedder } from "@repo/ai-core";
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import { createDb, queryCache } from "@repo/db";
@@ -28,7 +12,7 @@ import {
 import { z } from "zod";
 
 const dryRun = process.argv.includes("--dry-run");
-const MAX = 100; // one batch
+const MAX = 100; // embedQueries batch limit
 
 const env = loadEnv(
   coreEnvSchema.extend({
@@ -39,7 +23,7 @@ const env = loadEnv(
 const { db, pool } = createDb(env.DATABASE_URL, { maxConnections: 1 });
 
 try {
-  // Plain SQL on the pool (drizzle-orm isn't a dependency of the root scripts).
+  // raw SQL: drizzle-orm isn't a dependency of the root scripts
   const { rows } = await pool.query<{
     id: string;
     query: string;
@@ -77,8 +61,7 @@ try {
     );
   } else {
     const embedder = createEmbedder({ env });
-    // RETRIEVAL_QUERY, exactly like the gateway's lookups: same model, same
-    // task type, or the vectors aren't comparable.
+    // must match the gateway's model and task type or the vectors aren't comparable
     const vectors = await embedder.embedQueries(batch.map((r) => r.query));
     await db.insert(queryCache).values(
       batch.map((r, i) => ({
@@ -87,7 +70,6 @@ try {
         queryEmbedding: vectors[i]!,
         embeddingModel: embedder.model,
         urlKey: r.url ? normaliseUrl(r.url) : null,
-        // Active now, and expires when this answer's freshness promise ends.
         expiresAt: new Date(r.finished_at.getTime() + env.CACHE_TTL_SECONDS * 1000),
       })),
     );

@@ -1,19 +1,4 @@
-/**
- * Phase 8.3 "Done when": the LOGS show the similarity distribution.
- *
- *   pnpm cache:report [--days 7]
- *
- * Reads the lookup record the gateway stores on every job (jobs.cache_*,
- * tokens_saved). Postgres only, no API call. Shows:
- *  - what the cache did (hit rate, tokens saved vs spent);
- *  - what the lookups cost in time (the exact path vs the embedding path);
- *  - the similarity distribution of semantic lookups (hits, misses, and
- *    misses a guard blocked);
- *  - NEAR-MISSES with both questions: label each one (should it have hit?)
- *    and add it to scripts/lib/cache-eval-pairs.ts, then `pnpm eval:cache`
- *    re-checks the threshold on the bigger set. That loop is how the
- *    threshold keeps following real traffic.
- */
+// pnpm cache:report [--days 7]
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import { parseArgs } from "node:util";
 import pg from "pg";
@@ -59,12 +44,11 @@ try {
     process.exit(0);
   }
 
-  // --- What the cache did ------------------------------------------------------
   const by = (s: string) => rows.filter((r) => r.status === s);
   const exact = by("exact_hit");
   const semantic = by("semantic_hit");
   const misses = by("miss");
-  const read = rows.filter((r) => r.status !== "bypassed"); // lookups that READ the cache
+  const read = rows.filter((r) => r.status !== "bypassed");
   const pct = (n: number, d: number) => (d ? `${((100 * n) / d).toFixed(0)}%` : "-");
   const sum = (xs: Row[], f: (r: Row) => number) => xs.reduce((s, r) => s + f(r), 0);
   console.log("Outcome          jobs");
@@ -78,7 +62,6 @@ try {
       `   spent by runs: ${sum(rows, (r) => Number(r.tokens_spent)).toLocaleString("en-US")}`,
   );
 
-  // --- What the lookups cost ------------------------------------------------------
   const percentile = (xs: number[], p: number) => {
     const s = [...xs].sort((a, b) => a - b);
     return s.length ? s[Math.min(s.length - 1, Math.floor((p / 100) * s.length))] : undefined;
@@ -94,7 +77,6 @@ try {
   console.log("\nLookup time (added to POST /jobs):");
   timing("exact hit (Redis + 1 SELECT)", exact);
   timing("semantic path (embedding + pgvector)", [...semantic, ...misses]);
-  // Is the embedding worth it? Every exact miss pays for one.
   const embedded = semantic.length + misses.length;
   if (embedded > 0) {
     console.log(
@@ -103,15 +85,12 @@ try {
     );
   }
 
-  // --- The similarity distribution ----------------------------------------------
   const scored = rows.filter((r) => r.similarity !== null);
   console.log(
     `\nSimilarity of the closest earlier question (${scored.length} semantic lookups)` +
       `\n  # semantic hit   . miss (below threshold)   x miss (a guard blocked it)`,
   );
-  // 0.02-wide bins, indexed by integers (adding 0.02 in a float loop drifts),
-  // from 1.00 down to the lowest score seen. The latest threshold's bin is
-  // always shown, even when empty, so you can see what sits just below it.
+  // 0.02-wide bins indexed by integer, since stepping a float by 0.02 drifts
   const binOf = (v: number) => Math.min(49, Math.floor(v * 50 + 1e-9));
   const threshold = scored.at(-1)?.threshold ?? null;
   const lowest = Math.min(...scored.map((r) => binOf(r.similarity!)));
@@ -129,7 +108,6 @@ try {
     );
   }
 
-  // --- Near-misses: the pairs worth labelling -------------------------------------
   const near = misses
     .filter(
       (r) =>

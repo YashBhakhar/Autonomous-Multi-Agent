@@ -20,8 +20,7 @@ describe("toy graph (7.1)", () => {
   });
 
   it("reducers merge node updates instead of replacing them", async () => {
-    // Streaming "updates" shows what each node RETURNED (the delta), not the
-    // merged state: work always returns count 1, yet the final count is 3.
+    // "updates" streams per-node deltas: work always returns count 1, yet the final count is 3
     const updates: unknown[] = [];
     for await (const chunk of await buildToyGraph().stream(
       { target: 3 },
@@ -49,9 +48,7 @@ describe("toy graph (7.1)", () => {
   });
 
   it("the default limit (25) stops a runaway loop", async () => {
-    // __start__ + 24 work + finish = 26 steps > 25: a bug like a counter that
-    // never reaches its target is cut off instead of looping (and spending)
-    // forever.
+    // __start__ + 24 work + finish = 26 supersteps > 25
     await expect(runToyGraph(24)).rejects.toBeInstanceOf(GraphRecursionError);
     await expect(runToyGraph(23)).resolves.toMatchObject({ count: 23 });
   });

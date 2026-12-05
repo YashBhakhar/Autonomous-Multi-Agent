@@ -8,7 +8,7 @@ import { invokeStructured } from "./structured.js";
 import { ScriptedChatModel } from "./testing.js";
 import { jobTraceId, langfuseCallbacks, traceJob, traceStep } from "./tracing.js";
 
-// Same wiring as initTracing(), but spans are kept in memory instead of sent.
+// like initTracing(), but spans stay in memory
 const exporter = new InMemorySpanExporter();
 const provider = new NodeTracerProvider({ spanProcessors: [new SimpleSpanProcessor(exporter)] });
 provider.register();
@@ -53,14 +53,11 @@ describe("traceJob + traceStep + LLM callback", () => {
       (s) => s !== job && s !== step && parentOf(s) === step.spanContext().spanId,
     );
 
-    // One trace, and it's the job's.
     expect(new Set(spans.map((s) => s.spanContext().traceId))).toEqual(
       new Set([jobTraceId(JOB_ID)]),
     );
-    // Parent links: step under job, the LLM call under the step.
     expect(parentOf(step)).toBe(job.spanContext().spanId);
     expect(llm, `LLM span missing; spans: ${spans.map((s) => s.name).join(", ")}`).toBeDefined();
-    // The callback marks it as a Langfuse "generation" (an LLM call).
     expect(llm!.attributes["langfuse.observation.type"]).toBe("generation");
   });
 

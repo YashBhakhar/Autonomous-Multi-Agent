@@ -1,14 +1,4 @@
-/**
- * Manual fault injection (Phase 5.5): runs the fake Groq API on a fixed port.
- *
- *   pnpm fake:llm                                    → http://localhost:4010
- *   in .env: GROQ_BASE_URL=http://localhost:4010     then restart the worker
- *   submit queries containing [simulate:429|500|timeout|400]
- *   afterwards: remove GROQ_BASE_URL and restart the worker again
- *
- * The automated version, which needs none of that, is `pnpm verify:errors`.
- * Behaviour: see packages/ai-core/src/fake-llm-server.ts.
- */
+// pnpm fake:llm, then set GROQ_BASE_URL=http://localhost:4010 and restart the worker
 import { startFakeLlmServer } from "@repo/ai-core/testing";
 
 const port = Number(process.env.FAKE_LLM_PORT ?? 4010);

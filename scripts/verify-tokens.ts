@@ -1,15 +1,5 @@
-/**
- * Phase 5.4 "Done when": the job's token total matches Langfuse.
- * Compares THREE independent records of the same LLM calls:
- *
- *   1. jobs.prompt_tokens / completion_tokens   (what the job page's header row stores)
- *   2. the sum of the job's llm_usage events    (what the job page sums live)
- *   3. the sum of the trace's GENERATION usage  (what Langfuse recorded)
- *
- *   pnpm verify:tokens <jobId>   (copy the id from the job page URL)
- *
- * Exits with code 1 if they differ.
- */
+// pnpm verify:tokens <jobId>
+// compares jobs.*_tokens, the llm_usage events and Langfuse generation usage
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import pg from "pg";
 import { findJob, traceUrl, waitForObservations } from "./lib/langfuse.js";
@@ -17,7 +7,6 @@ import { findJob, traceUrl, waitForObservations } from "./lib/langfuse.js";
 const env = loadEnv(coreEnvSchema);
 const job = await findJob(env.DATABASE_URL, process.argv[2]?.trim());
 
-// --- 2. The usage events ------------------------------------------------------
 const client = new pg.Client({ connectionString: env.DATABASE_URL });
 await client.connect();
 const { rows: events } = await client.query<{ input: number; output: number }>(
@@ -31,8 +20,6 @@ if (events.length === 0) {
   process.exit(1);
 }
 
-// --- 3. Langfuse: one GENERATION per LLM call ---------------------------------
-// Wait until Langfuse has as many generations as we recorded calls.
 const obs = await waitForObservations(
   job,
   (o) => o.filter((x) => x.type === "GENERATION").length >= events.length,

@@ -1,16 +1,5 @@
-/**
- * Phase 6.4 "Done when": a question about the article returns its relevant
- * paragraphs in the top 3.
- *
- *   pnpm verify:search
- *
- * Needs the Wikipedia RAG article stored first (`pnpm verify:ingest`).
- * Costs ONE Gemini call: all questions are embedded in one batch.
- *
- * Each question is PARAPHRASED (few words shared with its answer), so a hit
- * shows the search matched meaning, not keywords. The right answer is the
- * section (heading path) that holds it, chosen by reading the article.
- */
+// pnpm verify:search (run pnpm verify:ingest first)
+// questions are paraphrased on purpose so a hit means semantic match, not keyword overlap
 import { createEmbedder } from "@repo/ai-core";
 import { loadEnv } from "@repo/config/env";
 import { createDb, sources } from "@repo/db";
@@ -44,7 +33,7 @@ const QUESTIONS: Array<{ q: string; expect: string }> = [
     expect: "Challenges > RAG poisoning",
   },
 ];
-/** Off-topic control: search ALWAYS returns k rows, even for nonsense. */
+// off-topic control: search always returns k rows, even for nonsense
 const CONTROL = "What is a good recipe for banana bread?";
 
 const env = loadEnv(workerEnvSchema);
@@ -68,7 +57,6 @@ try {
     process.exit(1);
   }
 
-  // ONE API call for every question + the control.
   const vectors = await embedder.embedQueries([...QUESTIONS.map((x) => x.q), CONTROL]);
   console.log(`Embedded ${vectors.length} questions in 1 Gemini call.\n`);
 
@@ -120,12 +108,7 @@ try {
 console.log(failures === 0 ? "\nPASS: Phase 6.4" : `\n${failures} check(s) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
 
-/**
- * With 15 rows Postgres reads them all (a seq scan is cheaper than an index
- * for a tiny table), so the answer is EXACT. HNSW is APPROXIMATE: it can
- * miss a true neighbour in exchange for speed. Force the index once and
- * show it gives the same answer here.
- */
+// on a tiny table the planner picks an exact seq scan; force the approximate hnsw index to compare
 async function compareWithIndex(vector: number[], exact: VectorHit[]) {
   const literal = JSON.stringify(vector);
   const query = sql`SELECT id FROM chunks WHERE embedding_model = ${embedder.model}

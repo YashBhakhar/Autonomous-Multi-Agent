@@ -5,17 +5,10 @@ import { listJobs } from "@/lib/api";
 import type { JobSummaryView } from "@/lib/api";
 import { NewJobForm } from "./new-job-form";
 
-/**
- * Home page: a SERVER Component (the default in the App Router). It runs on
- * the server, fetches from the gateway directly, and sends HTML. Only the form
- * ships JavaScript to the browser.
- */
 export default async function HomePage() {
-  // Render on every request. Without this, `next build` would prerender the
-  // page once (calling the gateway at BUILD time) and serve a stale job list.
+  // opt out of prerendering, otherwise next build calls the gateway at build time
   await connection();
 
-  // null = gateway unreachable: still render the form.
   const jobs: JobSummaryView[] | null = await listJobs({}, 5)
     .then((page) => page.jobs)
     .catch(() => null);
@@ -30,7 +23,6 @@ export default async function HomePage() {
       <section className="space-y-3">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-medium uppercase tracking-wide text-zinc-500">Recent jobs</h2>
-          {/* 9.1: the full, filterable list. */}
           <Link href="/jobs" className="text-sm underline underline-offset-2">
             All jobs →
           </Link>

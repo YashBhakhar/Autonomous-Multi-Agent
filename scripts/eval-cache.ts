@@ -1,23 +1,5 @@
-/**
- * Phase 8.3 "Done when": choose the semantic-cache threshold FROM DATA.
- *
- *   pnpm eval:cache            (1 batched Gemini call the first time, then 0)
- *   pnpm eval:cache --refresh  (re-embed, e.g. after changing the model)
- *
- * For every labelled pair (scripts/lib/cache-eval-pairs.ts) it computes the
- * cosine similarity the gateway would see (same model, RETRIEVAL_QUERY), then
- * sweeps the threshold and counts, for each value:
- *  - correct hits: "same" pairs that would hit (recall: tokens saved);
- *  - FALSE hits: "different" pairs that would hit (a wrong report served),
- *    AFTER both guards (numbers, names), exactly like the gateway.
- * The recommendation is the LOWEST threshold with zero false hits AND a
- * margin of at least 0.01 above the closest "different" pair: the most hits
- * we can get without serving a wrong answer on this set, with some room for
- * the pairs it doesn't contain.
- *
- * Embeddings are cached in scripts/.eval-cache/ (keyed by model + text), so
- * re-running after editing labels or the guard costs no API call.
- */
+// pnpm eval:cache [--refresh]
+// embeddings are cached in scripts/.eval-cache/; --refresh re-embeds
 import { aiEnvShape, createEmbedder } from "@repo/ai-core";
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import { SEMANTIC_CACHE_DEFAULT_THRESHOLD, semanticGuard } from "@repo/shared-types";
@@ -29,7 +11,6 @@ const embedder = createEmbedder({ env });
 const CACHE_DIR = new URL(".eval-cache/", import.meta.url);
 const CACHE_FILE = new URL(`semantic-cache-${embedder.model}.json`, CACHE_DIR);
 
-// --- Embeddings (cached) -----------------------------------------------------
 const cache: Record<string, number[]> =
   existsSync(CACHE_FILE) && !process.argv.includes("--refresh")
     ? (JSON.parse(readFileSync(CACHE_FILE, "utf8")) as Record<string, number[]>)
@@ -37,7 +18,7 @@ const cache: Record<string, number[]> =
 const texts = [...new Set(CACHE_EVAL_PAIRS.flatMap((p) => [p.a, p.b]))];
 const missing = texts.filter((t) => !cache[t]);
 if (missing.length > 0) {
-  // embedQueries = RETRIEVAL_QUERY, exactly what the gateway's lookup uses.
+  // same task type as the gateway lookup
   const vectors = await embedder.embedQueries(missing);
   missing.forEach((t, i) => (cache[t] = vectors[i]!));
   mkdirSync(CACHE_DIR, { recursive: true });
@@ -48,16 +29,14 @@ console.log(
     `(${missing.length > 0 ? `embedded ${missing.length} in 1 call` : "all from cache, 0 API calls"})\n`,
 );
 
-// Vectors are unit length (the embedder normalises), so cosine = dot product.
+// vectors are normalised, so cosine = dot product
 const dot = (x: number[], y: number[]) => x.reduce((s, v, i) => s + v * y[i]!, 0);
 const scored = CACHE_EVAL_PAIRS.map((p) => ({
   ...p,
   similarity: dot(cache[p.a]!, cache[p.b]!),
-  // What the gateway checks after the threshold: null = no guard blocks it.
   guard: semanticGuard(p.a, p.b),
 })).sort((x, y) => y.similarity - x.similarity);
 
-// --- Every pair, closest first ------------------------------------------------
 console.log("sim    label  blocked by  category    pair");
 for (const s of scored) {
   console.log(
@@ -65,7 +44,6 @@ for (const s of scored) {
   );
 }
 
-// --- Distribution per label (what the guards let through) --------------------
 const bucket = (v: number) => Math.min(19, Math.max(0, Math.floor((v - 0.6) / 0.02)));
 const histogram = (values: number[]) => {
   const counts = new Array<number>(20).fill(0);
@@ -97,7 +75,6 @@ if (sameBlocked.length > 0) {
   );
 }
 
-// --- Threshold sweep -----------------------------------------------------------
 console.log("\nthreshold  correct hits  false hits");
 const rows = [];
 for (let t = 0.8; t <= 0.991; t += 0.01) {
@@ -111,9 +88,7 @@ for (let t = 0.8; t <= 0.991; t += 0.01) {
   );
 }
 
-// --- Recommendation ---------------------------------------------------------------
-// Zero false hits on 46 pairs is not proof, so ask for a MARGIN too: the
-// threshold must sit at least MIN_MARGIN above the closest "different" pair.
+// zero false hits on a small set isn't proof, so also require a margin over the closest different pair
 const MIN_MARGIN = 0.01;
 const highestDiff = Math.max(...diffPastGuards.map((s) => s.similarity));
 const closest = diffPastGuards[0];

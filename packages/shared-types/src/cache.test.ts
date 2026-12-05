@@ -19,7 +19,6 @@ describe("normaliseQuery", () => {
   });
 
   it("folds Unicode look-alikes (NFKC)", () => {
-    // Full-width letters and the "ﬁ" ligature.
     expect(normaliseQuery("ＲＡＧ ﬁne-tuning")).toBe("rag fine-tuning");
   });
 
@@ -73,9 +72,7 @@ describe("the names guard (8.3)", () => {
     expect(queryNames("Explain RAG in the UK")).toEqual(["RAG", "UK"]);
     expect(queryNames("Compare PostgreSQL and MySQL")).toEqual(["PostgreSQL", "MySQL"]);
     expect(queryNames("Features of the iPhone Pro")).toEqual(["iPhone", "Pro"]);
-    // The first word is usually just a capitalised sentence start...
     expect(queryNames("What is fine-tuning?")).toEqual([]);
-    // ...unless it's an acronym or a brand.
     expect(queryNames("RAG vs fine-tuning")).toEqual(["RAG"]);
     expect(queryNames("PayPal fraud detection")).toEqual(["PayPal"]);
   });
@@ -112,7 +109,7 @@ describe("the names guard (8.3)", () => {
   });
 
   it("KNOWN LIMIT: a plain capitalised first word, or lower-case typing, is not seen as a name", () => {
-    // Only the similarity threshold protects these (Notion/Obsidian measured 0.714).
+    // only the similarity threshold protects these (Notion/Obsidian measured 0.714)
     expect(semanticGuard("Acme pricing", "Globex pricing")).toBeNull();
     expect(semanticGuard("notion pricing", "obsidian pricing")).toBeNull();
   });

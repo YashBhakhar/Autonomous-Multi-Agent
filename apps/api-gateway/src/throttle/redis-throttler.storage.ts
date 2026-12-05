@@ -1,7 +1,7 @@
 import type { ThrottlerStorage } from "@nestjs/throttler";
 import type { Redis } from "ioredis";
 
-/** What the guard expects back. Times are in SECONDS (the guard puts them in headers). */
+// times are in seconds (they go into headers)
 export interface ThrottlerStorageRecord {
   totalHits: number;
   timeToExpire: number;
@@ -9,18 +9,9 @@ export interface ThrottlerStorageRecord {
   timeToBlockExpire: number;
 }
 
-/**
- * One atomic step of a FIXED-WINDOW counter with a block, run inside Redis.
- *
- * KEYS[1] = hit counter for this caller + route, KEYS[2] = its block flag.
- * ARGV    = window ms, limit, block ms.
- * Returns { hits, ms left in the window, blocked 0/1, ms left in the block }.
- *
- * Why Lua: "read the count, compare, then increment" in three round trips is a
- * race. Two gateway instances could both read 4 and both let a 5th request
- * through. Redis runs a script without interleaving any other command, so the
- * whole check-and-increment is atomic across every gateway instance.
- */
+// fixed-window counter with a block, as lua so check-and-increment is atomic across instances.
+// KEYS = [hits, blocked], ARGV = [window ms, limit, block ms]
+// returns [hits, window ms left, blocked 0/1, block ms left]
 const INCREMENT_SCRIPT = `
 local window = tonumber(ARGV[1])
 local limit = tonumber(ARGV[2])
@@ -53,16 +44,8 @@ return { hits, windowLeft, 0, 0 }
 
 const toSeconds = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
 
-/**
- * Redis storage for @nestjs/throttler. The built-in storage is a Map in the
- * gateway's memory, so each instance would count separately: with 3 instances
- * behind a load balancer, "5 per minute" really means 15, and a restart resets
- * every counter. Keeping the counters in Redis shares them between instances
- * and keeps them across restarts.
- *
- * (The community package @nest-lab/throttler-storage-redis does the same thing,
- * but its 1.x release only supports Nest ≤ 11.)
- */
+// the default in-memory storage counts per instance and resets on restart.
+// @nest-lab/throttler-storage-redis 1.x only supports nest <= 11.
 export class RedisThrottlerStorage implements ThrottlerStorage {
   constructor(
     private readonly redis: Redis,
@@ -70,15 +53,13 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
   ) {}
 
   async increment(
-    key: string, // a sha256 of controller + handler + throttler name + tracker (IP)
+    key: string,
     ttl: number, // window length, ms
     limit: number,
     blockDuration: number, // ms; the guard defaults it to ttl
     throttlerName: string,
   ): Promise<ThrottlerStorageRecord> {
     const base = `${this.prefix}:${throttlerName}:${key}`;
-    // EVAL sends the script text each time. Fine at this scale; ioredis's
-    // defineCommand() would cache it in Redis and call it by SHA (EVALSHA).
     const [hits, windowLeftMs, blocked, blockLeftMs] = (await this.redis.eval(
       INCREMENT_SCRIPT,
       2,

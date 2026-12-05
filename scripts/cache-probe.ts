@@ -1,17 +1,5 @@
-/**
- * Phase 8.2: what WOULD the semantic cache do with this question? A dry
- * lookup: it creates no job, queues nothing and calls no chat model.
- *
- *   pnpm cache:probe "<question>" [--url <url>] [--expect hit|miss]
- *
- * One embedding call (Gemini), then the same SQL (findSimilarQueries),
- * threshold and guards (numbers, names) as the gateway. Prints the 5 nearest active
- * entries with their similarity, so you can SEE why it hits or misses.
- * With --expect, exits 1 if the verdict differs (for "Done when" checks).
- *
- * Differences from a real submission: the exact cache (checked first by the
- * gateway) is not consulted, and the matched job's report isn't re-validated.
- */
+// pnpm cache:probe "<question>" [--url <url>] [--expect hit|miss]
+// dry semantic cache lookup; skips the exact cache
 import { aiEnvShape, createEmbedder } from "@repo/ai-core";
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import { createDb, findSimilarQueries } from "@repo/db";
@@ -72,8 +60,7 @@ try {
       console.log(
         `  ${c.similarity.toFixed(3)}  ${outcome.padEnd(14)}  job ${c.jobId.slice(0, 8)}  ${c.queryText}`,
       );
-      // The gateway takes the FIRST candidate (closest) that passes the
-      // threshold and both guards.
+      // same as the gateway: first (closest) candidate that passes threshold and guards
       if (!verdict && above && !blocked) {
         verdict = { hit: true, why: `${c.similarity.toFixed(3)} → job ${c.jobId}` };
       }

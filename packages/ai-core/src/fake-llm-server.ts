@@ -1,22 +1,7 @@
-/**
- * FAULT INJECTION (Phase 5.5): a fake Groq API. It speaks Groq's
- * OpenAI-compatible HTTP API, so the REAL Groq SDK, LangChain and our error
- * handling all run unchanged; only the answers coming back over the network
- * differ. Point the Groq client at it with GROQ_BASE_URL (or `baseUrl`).
- *
- * What it answers depends on a marker in the user message (the research query):
- *   [simulate:429]      first request per query → 429 + Retry-After, then OK
- *   [simulate:500]      first request per query → 503, then OK
- *   [simulate:timeout]  first request per query → never answers, then OK
- *   [simulate:400]      always → 400 invalid_request_error
- *   [simulate:schema]   first request per query → 400 json_validate_failed, as
- *                       Groq's strict mode sends when the answer breaks the
- *                       schema (here: a topic over 80 chars), with the
- *                       answer in `failed_generation`; then OK (the repair)
- *   (no marker)         → OK: a canned, schema-valid Summary
- *
- * Used by `pnpm fake:llm` (manual testing) and `pnpm verify:errors` (automated).
- */
+// Fake Groq (OpenAI-compatible) API for fault injection. Behaviour is picked by a
+// marker in the user message:
+//   [simulate:429|500|timeout|schema]  first request per query fails, then OK
+//   [simulate:400]                     always 400
 import { type Server, type ServerResponse, createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
@@ -67,19 +52,12 @@ const groqError = (message: string, type: string, code: string) => ({
 });
 
 export interface FakeLlmOptions {
-  /** 0 = any free port. */
   port?: number;
-  /** false silences the per-request log line. */
   log?: boolean;
-  /**
-   * Every answer waits this long first (10.4 load test): a real LLM call takes
-   * seconds, and with 0 ms the load test would measure Postgres, not a queue
-   * of slow jobs.
-   */
+  // simulated per-answer delay so load tests behave like real (slow) LLM calls
   latencyMs?: number;
 }
 
-/** Starts the fake on `port` (0 = any free port). `log: false` silences it. */
 export function startFakeLlmServer({
   port = 0,
   log = true,
@@ -125,8 +103,7 @@ export function startFakeLlmServer({
         );
       }
       if (n === 1 && mode === "schema") {
-        // The body of a real Groq rejection (seen live in 8.2), with the
-        // topic made too long (SummarySchema: max 80 characters).
+        // copy of a real Groq strict-mode rejection; topic exceeds SummarySchema's 80-char max
         const tooLong = { ...cannedSummary(query), topic: "Simulated topic ".repeat(6) };
         return send(400, {
           error: {

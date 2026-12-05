@@ -17,7 +17,6 @@ describe("ListJobsQuerySchema", () => {
     expect(ListJobsQuerySchema.safeParse({ limit }).success).toBe(false);
   });
 
-  // 9.1 filters
   it("accepts a known status and rejects an unknown one", () => {
     expect(ListJobsQuerySchema.parse({ status: "failed" }).status).toBe("failed");
     expect(ListJobsQuerySchema.safeParse({ status: "paused" }).success).toBe(false);

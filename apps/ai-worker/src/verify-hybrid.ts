@@ -1,16 +1,4 @@
-/**
- * Phase 6.5 "Done when": a query with a rare exact term ranks better with
- * hybrid search than with vectors only.
- *
- *   pnpm verify:hybrid
- *
- * Needs the Wikipedia RAG article stored (`pnpm verify:ingest`). Costs ONE
- * Gemini call: all queries are embedded in one batch. Keyword search is free.
- *
- * Two groups, fixed before looking at any result:
- *  - RARE TERMS: a bare acronym or name that appears in exactly one section.
- *  - The 5 paraphrased questions from 6.4: hybrid must not make them worse.
- */
+// pnpm verify:hybrid (run pnpm verify:ingest first)
 import { createEmbedder } from "@repo/ai-core";
 import { loadEnv } from "@repo/config/env";
 import { createDb, sources } from "@repo/db";
@@ -25,7 +13,7 @@ import type { ChunkHit } from "./retrieval/index.js";
 
 const ARTICLE = "https://en.wikipedia.org/wiki/Retrieval-augmented_generation";
 const TOP = 3;
-const DEPTH = 20; // how far down we look for the expected chunk's vector rank
+const DEPTH = 20;
 
 const RARE: Array<{ q: string; expect: string }> = [
   { q: "SPLADE", expect: "Improvements > Encoder" },
@@ -65,7 +53,6 @@ const check = (ok: boolean, msg: string) => {
   console.log(`  ${ok ? "ok  " : "FAIL"} ${msg}`);
 };
 const section = (h: ChunkHit) => h.headingPath.join(" > ") || "(intro)";
-/** 1-based rank of the expected section, or null if not in the list. */
 const rankOf = (hits: ChunkHit[], expect: string) => {
   const i = hits.findIndex((h) => section(h) === expect);
   return i === -1 ? null : i + 1;
@@ -144,11 +131,10 @@ try {
       "websearch_to_tsquery ANDs every word, so there hybrid = vector order)",
   );
 
-  // One worked example: what RRF did for the first rare term.
   const ex = rare[0]!;
   console.log(`\nHybrid top ${TOP} for "${ex.q}":`);
   const top = await searchHybridWithEmbedding(db, ex.q, vectors[0]!, embedder.model, { k: TOP });
-  const part = (r: number | null) => (r === null ? "—  " : `#${r}`.padEnd(3)); // — = not in that list
+  const part = (r: number | null) => (r === null ? "—  " : `#${r}`.padEnd(3));
   for (const h of top) {
     console.log(
       `   score ${h.score.toFixed(4)} = vector ${part(h.vectorRank)} + keyword ${part(h.keywordRank)}   ` +

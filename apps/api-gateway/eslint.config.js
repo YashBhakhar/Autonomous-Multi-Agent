@@ -7,10 +7,7 @@ export default defineConfig([
     files: ["**/*.ts"],
     languageOptions: {
       parserOptions: {
-        // Mirror tsconfig. With these set, `consistent-type-imports` stops
-        // turning `import { JobsService }` into `import type { JobsService }`
-        // in decorated classes. A type-only import is erased at build time,
-        // and Nest's DI would then see `Object` instead of the class.
+        // without these, consistent-type-imports turns DI imports into `import type` and Nest sees Object
         experimentalDecorators: true,
         emitDecoratorMetadata: true,
       },

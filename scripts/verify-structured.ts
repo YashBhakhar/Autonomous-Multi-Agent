@@ -1,20 +1,4 @@
-/**
- * Phase 5.2 "Done when": every structured LLM result in Postgres matches its
- * Zod schema. Reads the database directly (not through the worker), so it
- * checks what was actually STORED.
- *
- *   pnpm verify:structured            → check all jobs
- *   pnpm verify:structured <jobId>    → also print that job's summary + result
- *
- * Checks (each shape is accepted as of the phase that introduced it):
- *  - every `researcher` step_completed output → ResearcherOutputSchema (7.3+),
- *    or SummarySchema (written by 5.2–7.2)
- *  - every `analyst` step_completed output    → { report: ReportSchema } (7.3+)
- *  - every `critic` step_completed output     → { critique: CritiqueSchema, reviews } (7.4+)
- *  - every completed job's `jobs.result`      → ReportSchema (7.3+), or the
- *    { summary } placeholder (5.2–7.2). Before 5.2: null, counted, not failed.
- * Exits with code 1 if anything is invalid.
- */
+// pnpm verify:structured [jobId]
 import { coreEnvSchema, loadEnv } from "@repo/config/env";
 import {
   CritiqueSchema,
@@ -25,15 +9,14 @@ import {
 import pg from "pg";
 import { z } from "zod";
 
-/** jobs.result and the researcher output as stored between Phase 5.2 and 7.2. */
+// shape stored by older jobs, before full reports
 const LegacyResultSchema = z.object({ summary: z.string().min(1) }).strict();
 const ResearcherAnyVersion = z.union([ResearcherOutputSchema, SummarySchema]);
 const ResultAnyVersion = z.union([ReportSchema, LegacyResultSchema]);
 const AnalystOutputSchema = z.object({
   report: ReportSchema,
-  iteration: z.number().int().positive().optional(), // 7.4+
+  iteration: z.number().int().positive().optional(),
 });
-/** 7.4+. The 7.3 fake critic stored no output, so it never shows up here. */
 const CriticOutputSchema = z.object({
   critique: CritiqueSchema,
   reviews: z
