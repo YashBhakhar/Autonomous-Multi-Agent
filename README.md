@@ -8,6 +8,46 @@ It started as a learning project for queues, RAG, agents and LLMOps. It runs loc
 tiers, with no authentication or deployment. The design decisions, and what would change for a
 client system, are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
+## Highlights
+
+- **Agent graph:** a LangGraph pipeline where a Researcher runs once, then an Analyst and a Critic
+  loop for at most 3 drafts. The graph state is saved to Postgres after every node, so a crashed
+  or retried job resumes from the last finished step.
+- **Queue-based processing:** the gateway accepts and stores a request, then a separate BullMQ
+  worker does the 30–120 s of LLM work. The BullMQ job id is the database row id, and the worker
+  is idempotent because jobs can run more than once.
+- **Live progress:** every step is stored as an event and published over Redis. The browser's SSE
+  stream replays the stored events first and then follows the live ones, so a late or
+  reconnecting client misses nothing.
+- **Hybrid RAG:** pgvector similarity search and keyword search, merged with Reciprocal Rank
+  Fusion (k = 60).
+- **Two result caches:** an exact cache in Redis (sha256 of the normalised query and URL) and a
+  semantic cache in pgvector (similarity of at least 0.90). Only reports the Critic passed are
+  cached.
+- **A retry layer that respects the provider:** BullMQ is the only retry layer, with 3 attempts
+  and exponential backoff that never goes sooner than the provider's `Retry-After`. Permanent
+  errors fail at once, and a 429 pauses the whole queue without using up an attempt.
+- **Security:** an SSRF guard that resolves and checks every URL, including each redirect, and
+  fails closed. The query, page text and anything an LLM wrote from them are escaped and tagged as
+  data to resist prompt injection. Citations are built in code from chunk ids, never taken as
+  written by the model.
+- **Observability:** LLM traces in Langfuse (prompts, tokens and latency per step), emitted as
+  OpenTelemetry spans, plus Bull Board for the queue.
+
+## Measured results
+
+Measured on the local setup described above. The same numbers, with the design decisions behind
+them, are in [ARCHITECTURE.md](ARCHITECTURE.md#6-measured-numbers).
+
+| What                          | Result                                                                     | Where it came from  |
+| ----------------------------- | -------------------------------------------------------------------------- | ------------------- |
+| Semantic cache threshold      | 0.90: 13/20 paraphrases hit, 0 false hits (46 labelled pairs)              | `pnpm eval:cache`   |
+| Exact / semantic cache hit    | ~5 ms / ~100–300 ms (the embedding call dominates)                         | `pnpm cache:report` |
+| Tokens per real job           | ~18.6K (Researcher ~4.8K, ~6.4K per Analyst+Critic draft)                  | Langfuse traces     |
+| Gateway under a 100-job burst | `POST /jobs` p50 19 ms, p99 ~170 ms                                        | `pnpm load:test`    |
+| Throughput, fake 1 s LLM      | limiter-bound 3.07 jobs/s; concurrency-bound 3.99 (Little's law: 4.00)     | `pnpm load:test`    |
+| Report quality, prompt v1     | grounded 0.95, coverage 1.00, citations 1.00 (11 of 15 cases, preliminary) | `pnpm eval:report`  |
+
 ## How it works
 
 ```text
