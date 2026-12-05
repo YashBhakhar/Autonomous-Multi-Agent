@@ -311,10 +311,7 @@ try {
     `🧪 report eval "${runName}": prompt ${promptVersion}, ${env.GROQ_MODEL}, judge ${JUDGE_MODEL}, ${tpm} tok/min`,
   );
   if (langfuse) {
-    await langfuse.ensureDataset(
-      DATASET,
-      "Phase 10.3: research requests with expected report properties",
-    );
+    await langfuse.ensureDataset(DATASET, "Research requests with expected report properties");
     for (const c of REPORT_CASES) {
       await langfuse.upsertItem({
         datasetName: DATASET,

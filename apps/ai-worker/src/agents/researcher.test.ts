@@ -50,7 +50,7 @@ function setup(replies: unknown[], tools = fakeTools()) {
   return { model, tools, usage, researcher };
 }
 
-describe("researcher node (7.2)", () => {
+describe("researcher node", () => {
   it("plans, searches with the query + key questions, and cites only chunks it was shown", async () => {
     const { model, tools, researcher } = setup([plan, notes(11, 12)]);
 

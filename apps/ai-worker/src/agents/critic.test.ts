@@ -79,7 +79,7 @@ function scripted(replies: unknown[]) {
   return new ScriptedChatModel({ responses: replies.map((r) => JSON.stringify(r)) });
 }
 
-describe("critic node (7.4)", () => {
+describe("critic node", () => {
   it("passes a draft when the code check and the LLM both pass it", async () => {
     const model = scripted([PASS]);
     const usage: unknown[] = [];

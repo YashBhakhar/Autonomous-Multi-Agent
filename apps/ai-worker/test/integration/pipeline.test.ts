@@ -149,7 +149,7 @@ const stepEvents = (events: JobEvent[]) =>
     e.type === "step_started" || e.type === "step_completed" ? [`${e.step}:${e.type}`] : [],
   );
 
-describe("research pipeline, end to end (10.2)", () => {
+describe("research pipeline, end to end", () => {
   it("API → queue → worker → DB → SSE: a job runs the agents and streams every step", async () => {
     await seedSource();
     const model = new ScriptedChatModel({ responses: happyReplies() });

@@ -127,7 +127,7 @@ describe("progress channel + message", () => {
   });
 });
 
-describe("ReportSchema (7.3)", () => {
+describe("ReportSchema", () => {
   const citation = (chunkId: number) => ({
     chunkId,
     url: "https://example.com/a",
@@ -165,7 +165,7 @@ describe("ReportSchema (7.3)", () => {
   });
 });
 
-describe("ResearcherOutputSchema (7.2)", () => {
+describe("ResearcherOutputSchema", () => {
   const evidence = (chunkId: number) => ({
     chunkId,
     sourceId: jobId,
@@ -209,7 +209,7 @@ describe("ResearcherOutputSchema (7.2)", () => {
   });
 });
 
-describe("Critic schemas (7.4)", () => {
+describe("Critic schemas", () => {
   const item = (criterion: "grounded" | "complete") => ({
     criterion,
     where: "keyFindings[0]",
@@ -243,7 +243,7 @@ describe("Critic schemas (7.4)", () => {
     ).toBe(false);
   });
 
-  it("step events carry an optional iteration (absent = 1, before 7.4)", () => {
+  it("step events carry an optional iteration (absent = 1, for older events)", () => {
     const base = { jobId: "3f1c2b8e-9a4d-4c6b-8f2e-1a2b3c4d5e6f", at: "2026-11-23T10:00:00.000Z" };
     expect(
       JobEventSchema.safeParse({ ...base, type: "step_started", step: "analyst", iteration: 2 })
@@ -280,7 +280,7 @@ describe("Critic schemas (7.4)", () => {
   });
 });
 
-describe("critic_feedback event (7.5)", () => {
+describe("critic_feedback event", () => {
   const base = { jobId: "3f1c2b8e-9a4d-4c6b-8f2e-1a2b3c4d5e6f", at: "2026-11-23T10:00:00.000Z" };
   const event = {
     ...base,

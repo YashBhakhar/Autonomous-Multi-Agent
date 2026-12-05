@@ -25,7 +25,7 @@ const hit = (content: string, title = "RAG"): ChunkHit =>
     tokenCount: 20,
   }) as ChunkHit;
 
-describe("asData / asAttr (7.5)", () => {
+describe("asData / asAttr", () => {
   it("makes a fake tag impossible: no '<' survives", () => {
     expect(asData(ATTACK)).not.toContain("<");
     expect(asData("a < b & c > d")).toBe("a &lt; b &amp; c > d"); // '>' stays readable
@@ -36,7 +36,7 @@ describe("asData / asAttr (7.5)", () => {
   });
 });
 
-describe("prompts with hostile page text (7.5)", () => {
+describe("prompts with hostile page text", () => {
   it("a chunk can't close <chunk> or <chunks>: the prompt keeps OUR tag structure", () => {
     const clean = notesPrompt("What is RAG?", plan, [hit("RAG retrieves documents.")]);
     const attacked = notesPrompt("What is RAG?", plan, [hit(ATTACK, 'Evil" title')]);

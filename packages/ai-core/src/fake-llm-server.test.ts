@@ -21,7 +21,7 @@ describe("fake LLM server", () => {
     expect(JSON.parse(body.choices[0]!.message.content)).toHaveProperty("topic");
   });
 
-  it("waits latencyMs before answering (10.4: jobs as slow as real LLM calls)", async () => {
+  it("waits latencyMs before answering (jobs as slow as real LLM calls)", async () => {
     server = await startFakeLlmServer({ log: false, latencyMs: 200 });
     const started = performance.now();
     const res = await ask(server, "plain question");

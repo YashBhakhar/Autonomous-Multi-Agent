@@ -30,7 +30,7 @@ try {
 } finally {
   await pool.end();
 }
-console.log(failures === 0 ? "\nPASS: Phase 6.3" : `\n${failures} check(s) FAILED`);
+console.log(failures === 0 ? "\nPASS: ingest" : `\n${failures} check(s) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
 
 async function raceCheck() {

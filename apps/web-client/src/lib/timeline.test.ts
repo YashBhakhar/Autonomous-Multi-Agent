@@ -46,7 +46,7 @@ describe("applyEvent", () => {
     ]);
   });
 
-  it("gives a new PASS of a step its own row (7.4 critic loop), with its own tokens", () => {
+  it("gives a new PASS of a step its own row (critic loop), with its own tokens", () => {
     const loop = [
       {
         id: 4,
@@ -90,7 +90,7 @@ describe("applyEvent", () => {
     expect(timeline.steps[3]?.tokens).toEqual({ input: 10, output: 5 });
   });
 
-  it("attaches critic_feedback to the matching critic pass (7.5)", () => {
+  it("attaches critic_feedback to the matching critic pass", () => {
     const feedback = {
       criterion: "grounded" as const,
       where: "keyFindings[1]",
@@ -161,7 +161,7 @@ describe("applyEvent", () => {
     expect(failed.outcome).toEqual({ type: "failed", error: "boom" });
   });
 
-  it("records a cache hit (8.1): completed, with no steps and 0 tokens", () => {
+  it("records a cache hit: completed, with no steps and 0 tokens", () => {
     const sourceJobId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
     const hit = [
       { id: 1, event: { type: "cache_hit", jobId, at, kind: "exact", sourceJobId } },
@@ -175,7 +175,7 @@ describe("applyEvent", () => {
     expect(fold(events).cached).toBeNull();
   });
 
-  it("keeps a semantic hit's similarity and matched question (8.2)", () => {
+  it("keeps a semantic hit's similarity and matched question", () => {
     const sourceJobId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
     const hit = [
       {
@@ -202,7 +202,7 @@ describe("applyEvent", () => {
     });
   });
 
-  describe("llm_usage (Phase 5.4)", () => {
+  describe("llm_usage", () => {
     const usage = (id: number, inputTokens: number, outputTokens: number) => ({
       id,
       event: {

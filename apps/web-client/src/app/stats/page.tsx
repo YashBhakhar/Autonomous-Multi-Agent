@@ -123,8 +123,8 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           {stats.cache.untracked > 0 && (
             <p className="text-xs text-zinc-500">
               {formatNumber(stats.cache.untracked)} job{stats.cache.untracked === 1 ? "" : "s"} from
-              before cache tracking (Phase 8.3) {stats.cache.untracked === 1 ? "is" : "are"} left
-              out of the hit rate.
+              before cache tracking {stats.cache.untracked === 1 ? "is" : "are"} left out of the hit
+              rate.
               {stats.cache.bypassed + stats.cache.skipped > 0 &&
                 ` ${formatNumber(stats.cache.bypassed + stats.cache.skipped)} skipped the cache on purpose ("Skip the cache", or a demo run).`}
             </p>

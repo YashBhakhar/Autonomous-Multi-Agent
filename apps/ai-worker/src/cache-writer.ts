@@ -52,7 +52,7 @@ export function createCacheWriter({
 
     async function writeExact() {
       if (cacheKey === null) {
-        log.info("exact cache: not written (no cache key: created before 8.1)");
+        log.info("exact cache: not written (job has no cache key)");
         return;
       }
       try {

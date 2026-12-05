@@ -93,7 +93,7 @@ describe("getEmbeddings", () => {
   });
 });
 
-describe("Phase 5.5 defaults", () => {
+describe("retry defaults", () => {
   it("turns LangChain's hidden retries off by default (the queue retries instead)", () => {
     expect(getChatModel({}, env).lc_kwargs.maxRetries).toBe(0);
     expect(getChatModel({ maxRetries: 1 }, env).lc_kwargs.maxRetries).toBe(1);

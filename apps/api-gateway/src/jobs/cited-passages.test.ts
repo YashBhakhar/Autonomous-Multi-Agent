@@ -24,7 +24,7 @@ describe("citedChunkIds", () => {
 
   it("is empty for no result, and for the older { summary } shape", () => {
     expect(citedChunkIds(null)).toEqual([]);
-    expect(citedChunkIds({ summary: "From before Phase 7.3, with no citations." })).toEqual([]);
+    expect(citedChunkIds({ summary: "From an old job, with no citations." })).toEqual([]);
   });
 
   it("is empty for a report whose findings cite an id it has no citation for", () => {

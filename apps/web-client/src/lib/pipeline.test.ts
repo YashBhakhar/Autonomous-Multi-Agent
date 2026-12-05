@@ -102,7 +102,7 @@ describe("timelineRows", () => {
     expect(timelineRows(cached)).toEqual([]);
   });
 
-  it("doesn't invent agents for the old fake steps (Phase 3)", () => {
+  it("doesn't invent agents for the old fake steps", () => {
     expect(shape(timelineRows(fold([started("fetch")])))).toBe("fetch#1:running");
   });
 });

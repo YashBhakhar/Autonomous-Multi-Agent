@@ -44,7 +44,7 @@ const configFor = (threadId: string) => ({
   durability: "sync" as const,
 });
 
-describe("LangGraph checkpointing (7.6)", () => {
+describe("LangGraph checkpointing", () => {
   it("a crash in the analyst resumes AT the analyst: the researcher is not run again", async () => {
     const checkpointer = new MemorySaver();
     const { calls, graph: n } = nodes({ crashAt: 1, passAt: 1 });

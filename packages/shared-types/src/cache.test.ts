@@ -43,7 +43,7 @@ describe("normaliseUrl", () => {
   });
 });
 
-describe("the number guard (8.2)", () => {
+describe("the number guard", () => {
   it("extracts numbers as a sorted set", () => {
     expect(queryNumbers("Acme pricing Q3 2025, Q3 again")).toEqual(["2025", "3"]);
     expect(queryNumbers("version 1.5 of GPT-4")).toEqual(["1.5", "4"]);
@@ -67,7 +67,7 @@ describe("the number guard (8.2)", () => {
   });
 });
 
-describe("the names guard (8.3)", () => {
+describe("the names guard", () => {
   it("finds acronyms, brands and capitalised words after the first", () => {
     expect(queryNames("Explain RAG in the UK")).toEqual(["RAG", "UK"]);
     expect(queryNames("Compare PostgreSQL and MySQL")).toEqual(["PostgreSQL", "MySQL"]);

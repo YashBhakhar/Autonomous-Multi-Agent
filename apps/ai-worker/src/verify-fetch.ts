@@ -58,13 +58,13 @@ try {
   const again = await fetchSource(articleUrl);
   const stable = again.contentHash === doc.contentHash;
   console.log(
-    `\n  re-fetch hash ${stable ? "identical (dedupe in 6.3 will work)" : "DIFFERENT (page has dynamic content)"}`,
+    `\n  re-fetch hash ${stable ? "identical (dedupe will work)" : "DIFFERENT (page has dynamic content)"}`,
   );
 } catch (err) {
   fail(`article: ${err instanceof Error ? err.message : String(err)}`);
 }
 
-console.log(failures === 0 ? "\nPASS: Phase 6.1 checks passed" : `\n${failures} check(s) FAILED`);
+console.log(failures === 0 ? "\nPASS: fetch checks passed" : `\n${failures} check(s) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
 
 function indent(text: string): string {

@@ -69,7 +69,7 @@ describe("invokeStructured", () => {
     await expect(call).rejects.toMatchObject({ attempts: 1 });
   });
 
-  describe("onUsage (Phase 5.4)", () => {
+  describe("onUsage", () => {
     it("reports one call's tokens for a valid first answer", async () => {
       const usage: unknown[] = [];
       const model = new ScriptedModel({ responses: [valid] });
@@ -185,7 +185,7 @@ describe("invokeStructured", () => {
     });
   });
 
-  describe("timeoutMs (Phase 5.5)", () => {
+  describe("timeoutMs", () => {
     it("aborts a call that takes longer, with a TimeoutError", async () => {
       // sleep makes each reply take 500 ms
       const model = new ScriptedModel({ responses: [valid], sleep: 500 });

@@ -105,7 +105,7 @@ try {
 } finally {
   await pool.end();
 }
-console.log(failures === 0 ? "\nPASS: Phase 6.4" : `\n${failures} check(s) FAILED`);
+console.log(failures === 0 ? "\nPASS: search" : `\n${failures} check(s) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
 
 // on a tiny table the planner picks an exact seq scan; force the approximate hnsw index to compare

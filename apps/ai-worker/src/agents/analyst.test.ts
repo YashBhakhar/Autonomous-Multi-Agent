@@ -48,7 +48,7 @@ function setup(replies: unknown[]) {
   return { model, usage, analyst };
 }
 
-describe("analyst node (7.3)", () => {
+describe("analyst node", () => {
   it("turns the notes into a Report whose citations are built from the evidence", async () => {
     const { model, analyst } = setup([draft(40)]);
 
@@ -116,7 +116,7 @@ describe("withCitations / nothingFoundReport", () => {
   });
 });
 
-describe("research graph (7.3)", () => {
+describe("research graph", () => {
   const researcher = async () => ({
     plan,
     sourceId: null,

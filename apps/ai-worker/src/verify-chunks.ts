@@ -56,7 +56,7 @@ if (sample) {
   console.log(`  | ${sample.content.slice(0, 400).replace(/\n/g, "\n  | ")}…`);
 }
 
-console.log(failures === 0 ? "\nPASS: Phase 6.2 invariants hold" : `\n${failures} check(s) FAILED`);
+console.log(failures === 0 ? "\nPASS: chunk invariants hold" : `\n${failures} check(s) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
 
 function checkInvariants(chunks: TextChunk[], size: number, overlap: number) {

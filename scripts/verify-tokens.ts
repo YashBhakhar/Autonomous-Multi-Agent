@@ -16,7 +16,9 @@ const { rows: events } = await client.query<{ input: number; output: number }>(
 );
 await client.end();
 if (events.length === 0) {
-  console.error("❌ This job has no llm_usage events: it ran before Phase 5.4. Run a new job.");
+  console.error(
+    "❌ This job has no llm_usage events: it ran before token tracking existed. Run a new job.",
+  );
   process.exit(1);
 }
 

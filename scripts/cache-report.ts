@@ -38,9 +38,7 @@ try {
   );
   console.log(`Cache lookups in the last ${days} day(s): ${rows.length}\n`);
   if (rows.length === 0) {
-    console.log(
-      "Nothing yet: submit some questions (jobs created before 8.3 have no lookup record).",
-    );
+    console.log("Nothing yet: submit some questions (older jobs have no lookup record).");
     process.exit(0);
   }
 

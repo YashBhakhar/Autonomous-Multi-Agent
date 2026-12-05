@@ -118,8 +118,8 @@ describe("providerAwareBackoff", () => {
   });
 });
 
-describe("toJobError for research steps (7.2)", () => {
-  it("makes a graph that didn't stop looping unrecoverable (7.4)", () => {
+describe("toJobError for research steps", () => {
+  it("makes a graph that didn't stop looping unrecoverable", () => {
     const err = toJobError(new GraphRecursionError("Recursion limit of 8 reached"));
     expect(err).toBeInstanceOf(UnrecoverableError);
     expect(err.message).toContain("Graph loop did not stop");
@@ -142,7 +142,7 @@ describe("toJobError for research steps (7.2)", () => {
   });
 });
 
-describe("rateLimitWait (7.4: a 429 is a wait, not a failure)", () => {
+describe("rateLimitWait (a 429 is a wait, not a failure)", () => {
   it("returns the Retry-After (+ a 500 ms margin) for a rate limit only", () => {
     expect(rateLimitWait(new RetryableError("429", 1_140, true))).toBe(1_640);
     expect(rateLimitWait(new RetryableError("429, no Retry-After", undefined, true))).toBe(10_500);

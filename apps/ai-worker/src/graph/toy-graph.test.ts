@@ -2,7 +2,7 @@ import { GraphRecursionError } from "@langchain/langgraph";
 import { describe, expect, it } from "vitest";
 import { buildToyGraph, routeAfterWork, runToyGraph, stepsNeeded } from "./toy-graph.js";
 
-describe("toy graph (7.1)", () => {
+describe("toy graph", () => {
   it.each([1, 3, 5])("loops exactly %i times, then stops", async (n) => {
     const state = await runToyGraph(n);
 

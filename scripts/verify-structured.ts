@@ -80,12 +80,12 @@ try {
   const reports = withResult.filter((r) => ReportSchema.safeParse(r.result).success).length;
 
   console.log(
-    `Researcher outputs: ${summaries.rowCount} (${researcherNew} from 7.3+)  |  ` +
+    `Researcher outputs: ${summaries.rowCount} (${researcherNew} in the current format)  |  ` +
       `analyst outputs: ${analysts.rowCount}  |  critic outputs: ${critics.rowCount}
 ` +
-      `Completed jobs: ${completed.rowCount} (${reports} with a 7.3 Report, ` +
-      `${withResult.length - reports} with the 5.2 placeholder, ` +
-      `${completed.rowCount! - withResult.length} from before 5.2)`,
+      `Completed jobs: ${completed.rowCount} (${reports} with a Report, ` +
+      `${withResult.length - reports} with the old placeholder, ` +
+      `${completed.rowCount! - withResult.length} from before results were stored)`,
   );
 
   if (jobId) {

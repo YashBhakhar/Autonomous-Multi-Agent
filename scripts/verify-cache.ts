@@ -116,7 +116,7 @@ try {
     check(isDeepStrictEqual(source.result, job.result), "its report is the one this job returned");
   }
 
-  console.log("\nThe lookup record on this job (8.3):");
+  console.log("\nThe lookup record on this job:");
   check(
     job.cache_status === `${kind}_hit`,
     `cache_status = ${job.cache_status} (expected ${kind}_hit)`,
